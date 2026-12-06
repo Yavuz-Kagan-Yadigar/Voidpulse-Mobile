@@ -138,7 +138,15 @@ fun TrackGallery(
     // Bounded, like the table's: an unbounded map keeps a record per card the
     // user has ever scrolled past, which on a large library is the whole
     // library. See TrackTable.TEXT_CACHE_ROWS.
-    val textCache = remember(tracks, geometry, showArtist, showAlbum, showFormat) {
+    //
+    // `coversOn` is a key because it decides where the text starts: with the
+    // cover on, every string is elided to the space beside it. Left out, the
+    // cache handed back strings fitted to the full card width the moment the
+    // cover was switched on, and they ran over the artwork and off the card.
+    // `sp` is the same kind of key -- the font size is part of what the strings
+    // were fitted to, and a font-scale change rebuilds the paints but would
+    // not otherwise rebuild what was elided with them.
+    val textCache = remember(tracks, geometry, coversOn, sp, showArtist, showAlbum, showFormat) {
         android.util.LruCache<Long, CardText>(CARD_TEXT_CACHE)
     }
 
