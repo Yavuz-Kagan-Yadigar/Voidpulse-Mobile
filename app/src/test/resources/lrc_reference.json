@@ -1,0 +1,76 @@
+{
+ "simple": [
+  [
+   12000,
+   "First"
+  ],
+  [
+   15500,
+   "Second"
+  ]
+ ],
+ "multi_stamp": [
+  [
+   12000,
+   "Chorus"
+  ],
+  [
+   105000,
+   "Chorus"
+  ]
+ ],
+ "colon_centis": [
+  [
+   12340,
+   "Odd separator"
+  ]
+ ],
+ "metadata_lines": [
+  [
+   5000,
+   "Real line"
+  ]
+ ],
+ "unsorted": [
+  [
+   10000,
+   "Earlier"
+  ],
+  [
+   60000,
+   "Later"
+  ]
+ ],
+ "empty_text": [
+  [
+   3000,
+   ""
+  ]
+ ],
+ "plain_only": null,
+ "blank": null,
+ "leading_space": [
+  [
+   9900,
+   "Indented"
+  ]
+ ],
+ "three_digit_min": [
+  [
+   6000000,
+   "Very late"
+  ]
+ ],
+ "hour_ish": [
+  [
+   3665250,
+   "Past an hour"
+  ]
+ ],
+ "no_centis": [
+  [
+   127000,
+   "No centiseconds"
+  ]
+ ]
+}

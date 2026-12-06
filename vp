@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# VoidPulse Android build helper.
+#
+# The JDK lives inside the Android Studio flatpak (JBR 21 -- the host only has
+# a JRE 25, which AGP does not support). Everything else is a normal host SDK
+# install, so plain gradle works once these are exported.
+set -euo pipefail
+
+JBR=$(ls -d "$HOME"/.local/share/flatpak/app/com.google.AndroidStudio/x86_64/stable/*/files/extra/jbr 2>/dev/null | head -1)
+[ -n "$JBR" ] || { echo "JBR bulunamadi -- Android Studio flatpak kurulu mu?" >&2; exit 1; }
+
+export JAVA_HOME="$JBR"
+export ANDROID_HOME="$HOME/Android/Sdk"
+export ANDROID_AVD_HOME="$HOME/.var/app/com.google.AndroidStudio/config/.android/avd"
+
+cd "$(dirname "$0")"
+exec ./gradlew "$@"

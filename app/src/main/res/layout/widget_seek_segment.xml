@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  One slice of the seek bar's touch strip. Twenty of these are added to
+  widget_seek_touch at update time, each with its own PendingIntent: a widget
+  cannot follow a finger, but it can be told which twentieth of the track was
+  tapped.
+
+  A FrameLayout rather than a bare View because RemoteViews accepts a fixed
+  list of view types and View is not on it.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_seek_segment"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1" />

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">VoidPulse</string>
+    <string name="widget_description">Çalan parça, transport ve karıştır/tekrar denetimleri</string>
+    <string name="widget_shuffle">Karıştır</string>
+    <string name="widget_previous">Önceki</string>
+    <string name="widget_play">Oynat</string>
+    <string name="widget_next">Sonraki</string>
+    <string name="widget_repeat">Tekrar</string>
+</resources>

@@ -1,0 +1,30 @@
+[
+ {
+  "name": "soxr_44100_48000",
+  "inRate": 44100,
+  "outRate": 48000,
+  "inFrames": 11025,
+  "outFrames": 12000
+ },
+ {
+  "name": "soxr_48000_44100",
+  "inRate": 48000,
+  "outRate": 44100,
+  "inFrames": 12000,
+  "outFrames": 11025
+ },
+ {
+  "name": "soxr_44100_96000",
+  "inRate": 44100,
+  "outRate": 96000,
+  "inFrames": 11025,
+  "outFrames": 24000
+ },
+ {
+  "name": "soxr_96000_48000",
+  "inRate": 96000,
+  "outRate": 48000,
+  "inFrames": 24000,
+  "outFrames": 12000
+ }
+]

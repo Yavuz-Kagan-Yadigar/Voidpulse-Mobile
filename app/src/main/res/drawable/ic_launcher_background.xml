@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The body colour of the logo (org.voidpulse.VoidPulse.svg's #1b1b1b). The
+     artwork's rounded silhouette is not drawn here on purpose: the launcher
+     masks every adaptive icon to its own shape, so a background that stopped
+     short of the edges would show the launcher's own colour in the corners. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#1B1B1B" android:pathData="M0,0h108v108h-108z"/>
+</vector>

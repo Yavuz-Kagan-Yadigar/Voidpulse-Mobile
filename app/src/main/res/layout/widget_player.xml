@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The home-screen widget.
+
+  Everything that carries colour is painted or tinted at update time
+  (org.voidpulse.widget.VoidPulseWidget): the background is a bitmap so the
+  app's corner radius, accent and transparency apply exactly as they do in the
+  app, and the icons are tinted through setColorFilter. Nothing here hardcodes
+  a colour, because a widget that ignores the theme is the whole thing this
+  was meant to avoid.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Painted card: rounded rect, optional cover, scrim. fitXY because the
+         painter is handed the widget's own measured size. -->
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:contentDescription="@null" />
+
+    <!-- The spectrum, between the card and the content so it sits behind
+         everything the widget draws. Its alpha is set at update time, and it
+         stays GONE unless the widget's own visualiser switch is on. -->
+    <ImageView
+        android:id="@+id/widget_viz"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:visibility="gone"
+        android:contentDescription="@null" />
+
+    <!-- The inset is set at update time, not here: on a strongly rounded card
+         the corners curve into the content, and a fixed padding left the seek
+         bar's end labels hanging over the edge. -->
+    <LinearLayout
+        android:id="@+id/widget_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <LinearLayout
+            android:id="@+id/widget_top"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <!-- A third of the row, fitted rather than measured from the
+                 bitmap: adjustViewBounds against a match_parent height lets a
+                 square cover claim a square of the *height*, which on a tall
+                 widget is the entire row, squeezing the text to nothing.
+                 Weights bound it from both directions instead, and a GONE
+                 cover gives its share back to the text. -->
+            <ImageView
+                android:id="@+id/widget_cover"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:contentDescription="@null" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:layout_marginStart="10dp"
+                android:orientation="vertical"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/widget_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/widget_artist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/widget_album"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/widget_info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- The line being sung, directly above the seek bar so the two read
+             as one block about where the track is. Single line by design: a
+             home-screen card is not a lyrics pane, and the value here is
+             knowing the words at this instant. Hidden unless the widget's own
+             lyric switch is on and the file carries synced words. -->
+        <TextView
+            android:id="@+id/widget_lyric"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:paddingTop="2dp"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <!-- Seek bar. The bar itself is painted (a bitmap, like the card) so
+             it can carry the accent on every API level; the strip of segments
+             over it is what makes it interactive, since RemoteViews has no way
+             to report a drag back to us. -->
+        <LinearLayout
+            android:id="@+id/widget_seek_wrap"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:paddingTop="8dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/widget_time_elapsed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textSize="10sp" />
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp">
+
+                <ImageView
+                    android:id="@+id/widget_seek_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:contentDescription="@null" />
+
+                <LinearLayout
+                    android:id="@+id/widget_seek_touch"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/widget_time_total"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginTop="4dp">
+
+            <ImageView
+                android:id="@+id/widget_shuffle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_widget_shuffle"
+                android:contentDescription="@string/widget_shuffle" />
+
+            <ImageView
+                android:id="@+id/widget_prev"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_widget_prev"
+                android:contentDescription="@string/widget_previous" />
+
+            <ImageView
+                android:id="@+id/widget_play"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_widget_play"
+                android:contentDescription="@string/widget_play" />
+
+            <ImageView
+                android:id="@+id/widget_next"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_widget_next"
+                android:contentDescription="@string/widget_next" />
+
+            <ImageView
+                android:id="@+id/widget_repeat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_widget_repeat"
+                android:contentDescription="@string/widget_repeat" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

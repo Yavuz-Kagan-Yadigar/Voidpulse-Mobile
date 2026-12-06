@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- The loopback rig's remote control. Exported so `adb shell am
+             broadcast` can reach it, which is the only caller there is; it is
+             merged into debug builds only, so a release build has no such
+             surface. -->
+        <receiver
+            android:name=".debug.LoopbackReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.voidpulse.debug.SET" />
+                <action android:name="org.voidpulse.debug.STATUS" />
+                <action android:name="org.voidpulse.debug.PROBE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

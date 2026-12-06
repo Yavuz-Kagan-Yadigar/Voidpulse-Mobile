@@ -1,0 +1,578 @@
+[
+ {
+  "pattern": "%A - %T",
+  "filename": "01 - Creep.flac",
+  "artist": "Radiohead",
+  "title": "Creep",
+  "album": "Pablo Honey",
+  "expected": "Radiohead - Creep"
+ },
+ {
+  "pattern": "%A - %T",
+  "filename": "unknown.mp3",
+  "artist": "",
+  "title": "Only A Title",
+  "album": "",
+  "expected": "Only A Title"
+ },
+ {
+  "pattern": "%A - %T",
+  "filename": "no tags.wav",
+  "artist": "",
+  "title": "",
+  "album": "",
+  "expected": ""
+ },
+ {
+  "pattern": "%A - %T",
+  "filename": "slashy.flac",
+  "artist": "AC/DC",
+  "title": "T.N.T.",
+  "album": "High/Voltage",
+  "expected": "AC_DC - T.N.T"
+ },
+ {
+  "pattern": "%A - %T",
+  "filename": "dots.flac",
+  "artist": " .spaced. ",
+  "title": "Title.",
+  "album": ".Album",
+  "expected": "spaced - Title"
+ },
+ {
+  "pattern": "%A - %T",
+  "filename": "emoji.opus",
+  "artist": "Sigur Rós",
+  "title": "Hoppípolla ★",
+  "album": "Takk...",
+  "expected": "Sigur Rós - Hoppípolla ★"
+ },
+ {
+  "pattern": "%T",
+  "filename": "01 - Creep.flac",
+  "artist": "Radiohead",
+  "title": "Creep",
+  "album": "Pablo Honey",
+  "expected": "Creep"
+ },
+ {
+  "pattern": "%T",
+  "filename": "unknown.mp3",
+  "artist": "",
+  "title": "Only A Title",
+  "album": "",
+  "expected": "Only A Title"
+ },
+ {
+  "pattern": "%T",
+  "filename": "no tags.wav",
+  "artist": "",
+  "title": "",
+  "album": "",
+  "expected": ""
+ },
+ {
+  "pattern": "%T",
+  "filename": "slashy.flac",
+  "artist": "AC/DC",
+  "title": "T.N.T.",
+  "album": "High/Voltage",
+  "expected": "T.N.T"
+ },
+ {
+  "pattern": "%T",
+  "filename": "dots.flac",
+  "artist": " .spaced. ",
+  "title": "Title.",
+  "album": ".Album",
+  "expected": "Title"
+ },
+ {
+  "pattern": "%T",
+  "filename": "emoji.opus",
+  "artist": "Sigur Rós",
+  "title": "Hoppípolla ★",
+  "album": "Takk...",
+  "expected": "Hoppípolla ★"
+ },
+ {
+  "pattern": "%F",
+  "filename": "01 - Creep.flac",
+  "artist": "Radiohead",
+  "title": "Creep",
+  "album": "Pablo Honey",
+  "expected": "01 - Creep"
+ },
+ {
+  "pattern": "%F",
+  "filename": "unknown.mp3",
+  "artist": "",
+  "title": "Only A Title",
+  "album": "",
+  "expected": "unknown"
+ },
+ {
+  "pattern": "%F",
+  "filename": "no tags.wav",
+  "artist": "",
+  "title": "",
+  "album": "",
+  "expected": "no tags"
+ },
+ {
+  "pattern": "%F",
+  "filename": "slashy.flac",
+  "artist": "AC/DC",
+  "title": "T.N.T.",
+  "album": "High/Voltage",
+  "expected": "slashy"
+ },
+ {
+  "pattern": "%F",
+  "filename": "dots.flac",
+  "artist": " .spaced. ",
+  "title": "Title.",
+  "album": ".Album",
+  "expected": "dots"
+ },
+ {
+  "pattern": "%F",
+  "filename": "emoji.opus",
+  "artist": "Sigur Rós",
+  "title": "Hoppípolla ★",
+  "album": "Takk...",
+  "expected": "emoji"
+ },
+ {
+  "pattern": "%A/%T",
+  "filename": "01 - Creep.flac",
+  "artist": "Radiohead",
+  "title": "Creep",
+  "album": "Pablo Honey",
+  "expected": "Radiohead/Creep"
+ },
+ {
+  "pattern": "%A/%T",
+  "filename": "unknown.mp3",
+  "artist": "",
+  "title": "Only A Title",
+  "album": "",
+  "expected": "/Only A Title"
+ },
+ {
+  "pattern": "%A/%T",
+  "filename": "no tags.wav",
+  "artist": "",
+  "title": "",
+  "album": "",
+  "expected": "/"
+ },
+ {
+  "pattern": "%A/%T",
+  "filename": "slashy.flac",
+  "artist": "AC/DC",
+  "title": "T.N.T.",
+  "album": "High/Voltage",
+  "expected": "AC_DC/T.N.T"
+ },
+ {
+  "pattern": "%A/%T",
+  "filename": "dots.flac",
+  "artist": " .spaced. ",
+  "title": "Title.",
+  "album": ".Album",
+  "expected": "spaced/Title"
+ },
+ {
+  "pattern": "%A/%T",
+  "filename": "emoji.opus",
+  "artist": "Sigur Rós",
+  "title": "Hoppípolla ★",
+  "album": "Takk...",
+  "expected": "Sigur Rós/Hoppípolla ★"
+ },
+ {
+  "pattern": "%C - %A - %T",
+  "filename": "01 - Creep.flac",
+  "artist": "Radiohead",
+  "title": "Creep",
+  "album": "Pablo Honey",
+  "expected": "Pablo Honey - Radiohead - Creep"
+ },
+ {
+  "pattern": "%C - %A - %T",
+  "filename": "unknown.mp3",
+  "artist": "",
+  "title": "Only A Title",
+  "album": "",
+  "expected": "Only A Title"
+ },
+ {
+  "pattern": "%C - %A - %T",
+  "filename": "no tags.wav",
+  "artist": "",
+  "title": "",
+  "album": "",
+  "expected": ""
+ },
+ {
+  "pattern": "%C - %A - %T",
+  "filename": "slashy.flac",
+  "artist": "AC/DC",
+  "title": "T.N.T.",
+  "album": "High/Voltage",
+  "expected": "High_Voltage - AC_DC - T.N.T"
+ },
+ {
+  "pattern": "%C - %A - %T",
+  "filename": "dots.flac",
+  "artist": " .spaced. ",
+  "title": "Title.",
+  "album": ".Album",
+  "expected": "Album - spaced - Title"
+ },
+ {
+  "pattern": "%C - %A - %T",
+  "filename": "emoji.opus",
+  "artist": "Sigur Rós",
+  "title": "Hoppípolla ★",
+  "album": "Takk...",
+  "expected": "Takk - Sigur Rós - Hoppípolla ★"
+ },
+ {
+  "pattern": "%T (%C)",
+  "filename": "01 - Creep.flac",
+  "artist": "Radiohead",
+  "title": "Creep",
+  "album": "Pablo Honey",
+  "expected": "Creep (Pablo Honey)"
+ },
+ {
+  "pattern": "%T (%C)",
+  "filename": "unknown.mp3",
+  "artist": "",
+  "title": "Only A Title",
+  "album": "",
+  "expected": "Only A Title ()"
+ },
+ {
+  "pattern": "%T (%C)",
+  "filename": "no tags.wav",
+  "artist": "",
+  "title": "",
+  "album": "",
+  "expected": "()"
+ },
+ {
+  "pattern": "%T (%C)",
+  "filename": "slashy.flac",
+  "artist": "AC/DC",
+  "title": "T.N.T.",
+  "album": "High/Voltage",
+  "expected": "T.N.T (High_Voltage)"
+ },
+ {
+  "pattern": "%T (%C)",
+  "filename": "dots.flac",
+  "artist": " .spaced. ",
+  "title": "Title.",
+  "album": ".Album",
+  "expected": "Title (Album)"
+ },
+ {
+  "pattern": "%T (%C)",
+  "filename": "emoji.opus",
+  "artist": "Sigur Rós",
+  "title": "Hoppípolla ★",
+  "album": "Takk...",
+  "expected": "Hoppípolla ★ (Takk)"
+ },
+ {
+  "pattern": "%A_%T",
+  "filename": "01 - Creep.flac",
+  "artist": "Radiohead",
+  "title": "Creep",
+  "album": "Pablo Honey",
+  "expected": "Radiohead_Creep"
+ },
+ {
+  "pattern": "%A_%T",
+  "filename": "unknown.mp3",
+  "artist": "",
+  "title": "Only A Title",
+  "album": "",
+  "expected": "Only A Title"
+ },
+ {
+  "pattern": "%A_%T",
+  "filename": "no tags.wav",
+  "artist": "",
+  "title": "",
+  "album": "",
+  "expected": ""
+ },
+ {
+  "pattern": "%A_%T",
+  "filename": "slashy.flac",
+  "artist": "AC/DC",
+  "title": "T.N.T.",
+  "album": "High/Voltage",
+  "expected": "AC_DC_T.N.T"
+ },
+ {
+  "pattern": "%A_%T",
+  "filename": "dots.flac",
+  "artist": " .spaced. ",
+  "title": "Title.",
+  "album": ".Album",
+  "expected": "spaced_Title"
+ },
+ {
+  "pattern": "%A_%T",
+  "filename": "emoji.opus",
+  "artist": "Sigur Rós",
+  "title": "Hoppípolla ★",
+  "album": "Takk...",
+  "expected": "Sigur Rós_Hoppípolla ★"
+ },
+ {
+  "pattern": "  %A  -  %T  ",
+  "filename": "01 - Creep.flac",
+  "artist": "Radiohead",
+  "title": "Creep",
+  "album": "Pablo Honey",
+  "expected": "Radiohead  -  Creep"
+ },
+ {
+  "pattern": "  %A  -  %T  ",
+  "filename": "unknown.mp3",
+  "artist": "",
+  "title": "Only A Title",
+  "album": "",
+  "expected": "Only A Title"
+ },
+ {
+  "pattern": "  %A  -  %T  ",
+  "filename": "no tags.wav",
+  "artist": "",
+  "title": "",
+  "album": "",
+  "expected": ""
+ },
+ {
+  "pattern": "  %A  -  %T  ",
+  "filename": "slashy.flac",
+  "artist": "AC/DC",
+  "title": "T.N.T.",
+  "album": "High/Voltage",
+  "expected": "AC_DC  -  T.N.T"
+ },
+ {
+  "pattern": "  %A  -  %T  ",
+  "filename": "dots.flac",
+  "artist": " .spaced. ",
+  "title": "Title.",
+  "album": ".Album",
+  "expected": "spaced  -  Title"
+ },
+ {
+  "pattern": "  %A  -  %T  ",
+  "filename": "emoji.opus",
+  "artist": "Sigur Rós",
+  "title": "Hoppípolla ★",
+  "album": "Takk...",
+  "expected": "Sigur Rós  -  Hoppípolla ★"
+ },
+ {
+  "pattern": "",
+  "filename": "01 - Creep.flac",
+  "artist": "Radiohead",
+  "title": "Creep",
+  "album": "Pablo Honey",
+  "expected": ""
+ },
+ {
+  "pattern": "",
+  "filename": "unknown.mp3",
+  "artist": "",
+  "title": "Only A Title",
+  "album": "",
+  "expected": ""
+ },
+ {
+  "pattern": "",
+  "filename": "no tags.wav",
+  "artist": "",
+  "title": "",
+  "album": "",
+  "expected": ""
+ },
+ {
+  "pattern": "",
+  "filename": "slashy.flac",
+  "artist": "AC/DC",
+  "title": "T.N.T.",
+  "album": "High/Voltage",
+  "expected": ""
+ },
+ {
+  "pattern": "",
+  "filename": "dots.flac",
+  "artist": " .spaced. ",
+  "title": "Title.",
+  "album": ".Album",
+  "expected": ""
+ },
+ {
+  "pattern": "",
+  "filename": "emoji.opus",
+  "artist": "Sigur Rós",
+  "title": "Hoppípolla ★",
+  "album": "Takk...",
+  "expected": ""
+ },
+ {
+  "pattern": "literal",
+  "filename": "01 - Creep.flac",
+  "artist": "Radiohead",
+  "title": "Creep",
+  "album": "Pablo Honey",
+  "expected": "literal"
+ },
+ {
+  "pattern": "literal",
+  "filename": "unknown.mp3",
+  "artist": "",
+  "title": "Only A Title",
+  "album": "",
+  "expected": "literal"
+ },
+ {
+  "pattern": "literal",
+  "filename": "no tags.wav",
+  "artist": "",
+  "title": "",
+  "album": "",
+  "expected": "literal"
+ },
+ {
+  "pattern": "literal",
+  "filename": "slashy.flac",
+  "artist": "AC/DC",
+  "title": "T.N.T.",
+  "album": "High/Voltage",
+  "expected": "literal"
+ },
+ {
+  "pattern": "literal",
+  "filename": "dots.flac",
+  "artist": " .spaced. ",
+  "title": "Title.",
+  "album": ".Album",
+  "expected": "literal"
+ },
+ {
+  "pattern": "literal",
+  "filename": "emoji.opus",
+  "artist": "Sigur Rós",
+  "title": "Hoppípolla ★",
+  "album": "Takk...",
+  "expected": "literal"
+ },
+ {
+  "pattern": "%A%T",
+  "filename": "01 - Creep.flac",
+  "artist": "Radiohead",
+  "title": "Creep",
+  "album": "Pablo Honey",
+  "expected": "RadioheadCreep"
+ },
+ {
+  "pattern": "%A%T",
+  "filename": "unknown.mp3",
+  "artist": "",
+  "title": "Only A Title",
+  "album": "",
+  "expected": "Only A Title"
+ },
+ {
+  "pattern": "%A%T",
+  "filename": "no tags.wav",
+  "artist": "",
+  "title": "",
+  "album": "",
+  "expected": ""
+ },
+ {
+  "pattern": "%A%T",
+  "filename": "slashy.flac",
+  "artist": "AC/DC",
+  "title": "T.N.T.",
+  "album": "High/Voltage",
+  "expected": "AC_DCT.N.T"
+ },
+ {
+  "pattern": "%A%T",
+  "filename": "dots.flac",
+  "artist": " .spaced. ",
+  "title": "Title.",
+  "album": ".Album",
+  "expected": "spacedTitle"
+ },
+ {
+  "pattern": "%A%T",
+  "filename": "emoji.opus",
+  "artist": "Sigur Rós",
+  "title": "Hoppípolla ★",
+  "album": "Takk...",
+  "expected": "Sigur RósHoppípolla ★"
+ },
+ {
+  "pattern": "%F - %A - %T - %C",
+  "filename": "01 - Creep.flac",
+  "artist": "Radiohead",
+  "title": "Creep",
+  "album": "Pablo Honey",
+  "expected": "01 - Creep - Radiohead - Creep - Pablo Honey"
+ },
+ {
+  "pattern": "%F - %A - %T - %C",
+  "filename": "unknown.mp3",
+  "artist": "",
+  "title": "Only A Title",
+  "album": "",
+  "expected": "unknown - Only A Title"
+ },
+ {
+  "pattern": "%F - %A - %T - %C",
+  "filename": "no tags.wav",
+  "artist": "",
+  "title": "",
+  "album": "",
+  "expected": "no tags"
+ },
+ {
+  "pattern": "%F - %A - %T - %C",
+  "filename": "slashy.flac",
+  "artist": "AC/DC",
+  "title": "T.N.T.",
+  "album": "High/Voltage",
+  "expected": "slashy - AC_DC - T.N.T - High_Voltage"
+ },
+ {
+  "pattern": "%F - %A - %T - %C",
+  "filename": "dots.flac",
+  "artist": " .spaced. ",
+  "title": "Title.",
+  "album": ".Album",
+  "expected": "dots - spaced - Title - Album"
+ },
+ {
+  "pattern": "%F - %A - %T - %C",
+  "filename": "emoji.opus",
+  "artist": "Sigur Rós",
+  "title": "Hoppípolla ★",
+  "album": "Takk...",
+  "expected": "emoji - Sigur Rós - Hoppípolla ★ - Takk"
+ }
+]
