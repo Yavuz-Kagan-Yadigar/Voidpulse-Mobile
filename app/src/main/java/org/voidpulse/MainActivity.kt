@@ -670,6 +670,7 @@ private fun VoidPulseApp(
             onBack = { eqOpen = false },
             onImportJson = { eqImporter.launch(arrayOf("application/json", "*/*")) },
             onExportJson = { eqExporter.launch("voidpulse-eq.json") },
+            sampleRate = currentTrack?.sampleRate ?: 0,
         )
     }
     if (eqOpen) {

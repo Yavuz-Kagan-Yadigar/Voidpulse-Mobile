@@ -72,8 +72,18 @@ fun EqScreen(
     onBack: () -> Unit,
     onImportJson: () -> Unit = {},
     onExportJson: () -> Unit = {},
+    /**
+     * Rate of the track being played, for the headroom and the graph.
+     *
+     * Both used to assume 48 kHz. The preamp is computed at the track's real
+     * rate, and the same profile needs 7.84 dB of headroom at 44.1 kHz but
+     * 4.34 dB at 96 kHz -- so a fixed number was wrong by up to 3.5 dB exactly
+     * where the display is meant to explain the gain. 0 = nothing playing.
+     */
+    sampleRate: Int = 0,
 ) {
     val p = VoidTheme.palette
+    val fs = if (sampleRate > 0) sampleRate.toDouble() else 48000.0
     val bands by DspSettings.bands.collectAsState()
     val enabled by DspSettings.eqEnabled.collectAsState()
     val preamp by DspSettings.preampDb.collectAsState()
@@ -86,8 +96,8 @@ fun EqScreen(
     val profiles by EqProfiles.all.collectAsState()
     val currentProfile by EqProfiles.current.collectAsState()
 
-    val headroom = remember(bands, enabled) {
-        Headroom.eqHeadroomDb(bands, 48000.0, enabled)
+    val headroom = remember(bands, enabled, fs) {
+        Headroom.eqHeadroomDb(bands, fs, enabled)
     }
 
     Scaffold(
@@ -149,14 +159,18 @@ fun EqScreen(
                 EqGraph(
                     bands = bands,
                     enabled = enabled,
+                    fs = fs,
                     modifier = Modifier.fillMaxWidth().height(190.dp)
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                 )
                 if (headroom > 0.0) {
+                    // The staging applies this whether or not the limiter is
+                    // on (player.py commit 2151123); the limiter only pads its
+                    // own ceiling on top.
                     Text(
                         "Otomatik tavan payı: −%.1f dB".format(headroom) +
-                            if (!limiter) "  (limiter kapalı, uygulanmıyor)" else "",
-                        color = if (limiter) p.fg2 else p.accent,
+                            if (limiter) "  (+1 dB limiter tavanı)" else "",
+                        color = p.fg2,
                         fontSize = 11.sp,
                         modifier = Modifier.padding(horizontal = 14.dp),
                     )
@@ -344,10 +358,9 @@ private fun ProfileRow(names: List<String>, current: String) {
  * colour here, on the desktop, and in the JSON.
  */
 @Composable
-private fun EqGraph(bands: List<EqBand>, enabled: Boolean, modifier: Modifier) {
+private fun EqGraph(bands: List<EqBand>, enabled: Boolean, fs: Double, modifier: Modifier) {
     val p = VoidTheme.palette
-    val fs = 48000.0
-    val freqs = remember { Headroom.graphFrequencies(200, fs) }
+    val freqs = remember(fs) { Headroom.graphFrequencies(200, fs) }
     val perBand = remember(bands, enabled) {
         if (!enabled) emptyList()
         else bands.map { Headroom.responseDb(listOf(it), fs, freqs) }

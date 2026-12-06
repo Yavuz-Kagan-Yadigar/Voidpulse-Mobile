@@ -442,6 +442,19 @@ bool BitPerfectOutput::open(int32_t rate, int32_t channels, int srcEncoding,
         sampleRate = s->getSampleRate();
         channelCount = s->getChannelCount();
         streamFormat = s->getFormat();
+        // write() only converts between I16 and Float. A 24/32-bit stream
+        // would be filled with the wrong sample size -- 2 or 4 bytes into a
+        // 3- or 4-byte frame -- shifting every sample after the first by a
+        // channel. Reject it so the next attempt (or the shared fallback) is
+        // tried instead of playing noise.
+        if (streamFormat != oboe::AudioFormat::I16 && streamFormat != oboe::AudioFormat::Float) {
+            LOGW("granted %s, which this output cannot convert to; rejecting",
+                 formatName(streamFormat));
+            stream->close();
+            stream.reset();
+            last = oboe::Result::ErrorInvalidFormat;
+            continue;
+        }
         bytesPerFrame = bytesPerSampleOf(streamFormat) * channelCount;
         if (bytesPerFrame <= 0) {
             LOGW("granted an unusable format %s", formatName(streamFormat));
@@ -602,6 +615,18 @@ BitPerfectOutput::Rebuild BitPerfectOutput::pumpRebuild() {
                 reopenFailures_ = 0;
                 return Rebuild::GaveUp;
             }
+            // Space the next attempt out even though nothing has been rebuilt
+            // yet. Without this a stream that cannot come back is retried by
+            // every write() -- the writer never blocks on a ring nobody drains
+            // -- which is hundreds of opens a second against the audio policy
+            // service. Measured on the 9S: dozens of failed exclusive opens
+            // within milliseconds, sustained for fourteen seconds.
+            rebuildBackoffNanos_ = rebuildBackoffNanos_ == 0
+                    ? kRebuildBackoffStartNanos
+                    : std::min(rebuildBackoffNanos_ * 2, kRebuildBackoffMaxNanos);
+            nextRebuildAllowedAt_ = now + rebuildBackoffNanos_;
+            LOGW("rebuild failed (%d in a row); waiting %lld ms before the next attempt",
+                 reopenFailures_, static_cast<long long>(rebuildBackoffNanos_ / 1000000));
             needsReopen_.store(true, std::memory_order_relaxed);
             return Rebuild::Waiting;
         }

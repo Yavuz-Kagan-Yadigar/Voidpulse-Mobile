@@ -57,7 +57,17 @@ class Soxr private constructor(
         ensureCapacity(estimateFrames(inFrames))
         var inPos = 0
         var outPos = 0
+        // A hang here is a hang on the audio thread. The loop is expected to
+        // converge in a handful of rounds -- every non-progressing round grows
+        // the output buffer -- but the invariant that guarantees it lives in
+        // estimateFrames(), one edit away. Failing the buffer (which the sink
+        // already handles by dropping it) is better than never returning.
+        var spins = 0
         while (true) {
+            if (++spins > MAX_SPINS) {
+                Log.e(TAG, "soxr made no progress in $MAX_SPINS rounds; failing this buffer")
+                return out to -1
+            }
             val capacity = out.size / channels - outPos
             if (capacity <= 0) {
                 ensureCapacity(out.size / channels * 2)
@@ -115,6 +125,15 @@ class Soxr private constructor(
 
     companion object {
         private const val TAG = "VoidPulseSoxr"
+
+        /**
+         * Rounds of `soxr_process` before the buffer is declared stuck.
+         *
+         * Each round either consumes input, produces output, or doubles the
+         * output buffer, so a real conversion converges in a few dozen at the
+         * very worst; this is far past that and still finite.
+         */
+        private const val MAX_SPINS = 256
 
         private val ready: Boolean by lazy {
             runCatching { System.loadLibrary("voidpulse_audio") }
