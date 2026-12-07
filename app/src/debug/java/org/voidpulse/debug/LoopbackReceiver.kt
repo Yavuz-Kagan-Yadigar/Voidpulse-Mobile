@@ -16,7 +16,7 @@ import org.voidpulse.data.SettingsStore
 import org.voidpulse.ui.UiSettings
 
 /**
- * Debug-build hook for the loopback rig (`android/tools/loopback`).
+ * Debug-build hook for the loopback rig.
  *
  * Measuring an output path means playing the same file through two
  * configurations and comparing what comes back, which means switching the
