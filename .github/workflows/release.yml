@@ -33,13 +33,12 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platforms;android-37" || sdkmanager --install "platforms;android-37.0"
-          sdkmanager --install \
+          SDKMANAGER=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platforms;android-37" || "$SDKMANAGER" --install "platforms;android-37.0"
+          "$SDKMANAGER" --install \
             "build-tools;36.0.0" \
             "ndk;30.0.15729638" \
             "cmake;3.22.1"
