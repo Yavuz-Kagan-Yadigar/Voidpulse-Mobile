@@ -19,6 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # SHA-256 repositories cannot be fetched by a bare object id, which
+          # is what checkout does by default on a tag push. Fetch the ref.
+          ref: ${{ github.ref }}
 
       - uses: actions/setup-java@v4
         with:
