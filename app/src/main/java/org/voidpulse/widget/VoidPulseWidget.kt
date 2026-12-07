@@ -143,6 +143,31 @@ object VoidPulseWidget {
      * Falls back to the defaults when no widget has been placed yet, which is
      * the same guess [render] makes.
      */
+    /**
+     * The cell the launcher gave a widget, in dp, for the current orientation.
+     *
+     * The options carry the portrait size as MIN_WIDTH x MAX_HEIGHT and the
+     * landscape one as MAX_WIDTH x MIN_HEIGHT. Reading the portrait pair in
+     * every orientation meant that after a rotation the card was painted at
+     * the wrong aspect and then stretched back by the ImageView's fitXY --
+     * which is exactly what turns the rounded corners into ellipses. Falls
+     * back to the portrait pair (then the defaults) when a launcher does not
+     * report the transpose.
+     */
+    private fun cellDp(context: Context, options: android.os.Bundle?): Pair<Int, Int> {
+        fun opt(key: String): Int = options?.getInt(key, 0)?.takeIf { it > 0 } ?: 0
+        val portraitW = opt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+        val portraitH = opt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+        val landscape = context.resources.configuration.orientation ==
+            android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val w = (if (landscape) opt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH) else 0)
+            .takeIf { it > 0 } ?: portraitW
+        val h = (if (landscape) opt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) else 0)
+            .takeIf { it > 0 } ?: portraitH
+        return (w.takeIf { it > 0 } ?: DEFAULT_WIDTH_DP) to
+            (h.takeIf { it > 0 } ?: DEFAULT_HEIGHT_DP)
+    }
+
     fun cellSizeDp(context: Context): Pair<Int, Int> {
         val manager = AppWidgetManager.getInstance(context)
             ?: return DEFAULT_WIDTH_DP to DEFAULT_HEIGHT_DP
@@ -151,11 +176,48 @@ object VoidPulseWidget {
         }.getOrNull() ?: IntArray(0)
         for (id in ids) {
             val options = manager.getAppWidgetOptions(id) ?: continue
-            val w = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-            val h = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-            if (w > 0 && h > 0) return w to h
+            if (options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) > 0) {
+                return cellDp(context, options)
+            }
         }
         return DEFAULT_WIDTH_DP to DEFAULT_HEIGHT_DP
+    }
+
+    /**
+     * Follow the system theme and wallpaper while this process is alive.
+     *
+     * Every colour on the card is resolved when it is drawn, so the widget only
+     * follows the system if something asks it to redraw -- and nothing did.
+     * After a dark/light switch or a wallpaper palette change the home screen
+     * kept the old picture until the widget settings were opened (which calls
+     * [refresh]). The app's own UI has listened for the wallpaper for the same
+     * reason ([org.voidpulse.ui.theme.rememberSystemAccent]); this is the
+     * widget's listener, registered once per process.
+     */
+    private val watchingTheme = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    private fun watchTheme(context: Context) {
+        if (!watchingTheme.compareAndSet(false, true)) return
+        val app = context.applicationContext
+        app.registerComponentCallbacks(object : android.content.ComponentCallbacks {
+            override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+                // uiMode carries the dark/light switch; the refresh re-reads it.
+                refresh(app)
+            }
+
+            override fun onLowMemory() {}
+        })
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+            val manager = runCatching {
+                android.app.WallpaperManager.getInstance(app)
+            }.getOrNull()
+            manager?.addOnColorsChangedListener(
+                { _, which ->
+                    if (which and android.app.WallpaperManager.FLAG_SYSTEM != 0) refresh(app)
+                },
+                android.os.Handler(android.os.Looper.getMainLooper()),
+            )
+        }
     }
 
     /** Sample rate and bit depth, which cost a TagLib open each (AudioProps). */
@@ -263,6 +325,9 @@ object VoidPulseWidget {
     /** Redraw from whatever the current state and settings are. */
     fun refresh(context: Context) {
         val app = context.applicationContext
+        // Once per process: keeps the card following the system theme and
+        // wallpaper instead of waiting for the settings screen to be opened.
+        watchTheme(app)
         // One redraw in flight at a time: a slider drag in the settings sheet
         // fires these faster than a cover decode completes, and the last one
         // is the only one whose result matters.
@@ -286,12 +351,10 @@ object VoidPulseWidget {
 
         ids.forEach { id ->
             val options = manager.getAppWidgetOptions(id)
-            // The launcher reports the cell in dp; portrait is the narrow
-            // width and the tall height, which is what the card is sized for.
-            val widthDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-                ?.takeIf { it > 0 } ?: DEFAULT_WIDTH_DP
-            val heightDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-                ?.takeIf { it > 0 } ?: DEFAULT_HEIGHT_DP
+            // The cell in the orientation the launcher is drawing us in: see
+            // [cellDp]. Using the portrait pair after a rotation painted the
+            // wrong aspect, and fitXY stretched the corners.
+            val (widthDp, heightDp) = cellDp(context, options)
             val views = build(context, widthDp, heightDp, config, state, cover, info)
             runCatching { manager.updateAppWidget(id, views) }
         }
@@ -856,12 +919,8 @@ object VoidPulseWidget {
         // different shapes share nothing but the bars, and fitXY would stretch
         // one of them into the other's aspect.
         val cells = ids.map { id ->
-            val options = manager.getAppWidgetOptions(id)
-            val widthPx = ((options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-                ?.takeIf { it > 0 } ?: DEFAULT_WIDTH_DP) * density).toInt()
-            val heightPx = ((options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-                ?.takeIf { it > 0 } ?: DEFAULT_HEIGHT_DP) * density).toInt()
-            Triple(id, widthPx, heightPx)
+            val (widthDp, heightDp) = cellDp(context, manager.getAppWidgetOptions(id))
+            Triple(id, (widthDp * density).toInt(), (heightDp * density).toInt())
         }
         WidgetSpectrum.start(VIZ_BARS) {
             cells.forEach { (id, widthPx, heightPx) ->

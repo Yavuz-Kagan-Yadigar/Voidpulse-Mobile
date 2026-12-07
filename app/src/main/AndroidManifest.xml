@@ -110,6 +110,11 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <!-- The card's colours are resolved at draw time, so a theme or
+                     wallpaper change has to ask for a redraw. Not delivered to
+                     manifest receivers on every version, which is why the
+                     widget also watches the configuration in-process. -->
+                <action android:name="android.intent.action.CONFIGURATION_CHANGED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

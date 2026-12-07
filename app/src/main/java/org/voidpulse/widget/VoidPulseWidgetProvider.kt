@@ -117,6 +117,11 @@ class VoidPulseWidgetProvider : AppWidgetProvider() {
                 // for the session's own event.
                 VoidPulseWidget.applyModes(context, repeatMode = next)
             }
+            // The system theme or wallpaper changed: the card's colours are
+            // resolved at draw time, so it has to be asked to draw again.
+            // Delivered to a manifest receiver only on some versions, which is
+            // why VoidPulseWidget also watches the configuration in-process.
+            Intent.ACTION_CONFIGURATION_CHANGED -> VoidPulseWidget.refresh(context)
             else -> super.onReceive(context, intent)
         }
     }
