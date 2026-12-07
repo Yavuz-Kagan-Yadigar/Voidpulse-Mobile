@@ -105,8 +105,8 @@ fun FetchDialog(
             Text(
                 when {
                     state.running -> "[${state.done}/${state.total}]  ${state.current}"
-                    starting -> "Başlatılıyor…"
-                    state.result.isNotBlank() -> "Bitti."
+                    starting -> "Starting…"
+                    state.result.isNotBlank() -> "Done."
                     else -> " "
                 },
                 color = p.fg, fontSize = 12.sp,
@@ -142,17 +142,17 @@ fun FetchDialog(
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PillButton(
-                    "Başlat",
+                    "Start",
                     enabled = !state.running && !starting && trackCount > 0,
                 ) { starting = true; onStart(force) }
                 Spacer(Modifier.width(6.dp))
-                PillButton("İptal", enabled = state.running) { starting = false; onCancel() }
+                PillButton("Cancel", enabled = state.running) { starting = false; onCancel() }
                 Spacer(Modifier.weight(1f))
                 PillButton(
                     // Two lines while it is running, as in the desktop dialog:
                     // on one line the label is wider than what is left of a
                     // phone's dialog after Start and Cancel.
-                    if (state.running) "Arka planda\nçalıştır" else "Kapat",
+                    if (state.running) "Run in\nbackground" else "Close",
                     onClick = onDismiss,
                 )
             }
@@ -161,10 +161,10 @@ fun FetchDialog(
 }
 
 private fun title(job: MetadataFetchWorker.Job): String = when (job) {
-    MetadataFetchWorker.Job.COVER -> "Kapak Çek"
-    MetadataFetchWorker.Job.TAGS -> "Eksik Etiketleri Çek"
-    MetadataFetchWorker.Job.LYRICS -> "Şarkı Sözü Çek"
-    MetadataFetchWorker.Job.GAIN -> "Ses Seviyesi Ölç (ReplayGain)"
+    MetadataFetchWorker.Job.COVER -> "Fetch Cover Art"
+    MetadataFetchWorker.Job.TAGS -> "Fetch Missing Tags"
+    MetadataFetchWorker.Job.LYRICS -> "Fetch Lyrics"
+    MetadataFetchWorker.Job.GAIN -> "Measure Loudness (ReplayGain)"
 }
 
 private fun info(job: MetadataFetchWorker.Job, count: Int): String = when (job) {
@@ -172,15 +172,15 @@ private fun info(job: MetadataFetchWorker.Job, count: Int): String = when (job) 
     // exactly as much as the fetch itself, so the desktop does not do it
     // either (fetch_popups.py:470) -- the log reports what was skipped.
     MetadataFetchWorker.Job.COVER ->
-        "$count parça eksik kapak için taranacak; kapağı olanlar atlanır."
+        "$count tracks will be scanned for missing cover art; those with cover art are skipped."
     MetadataFetchWorker.Job.TAGS ->
-        "$count parça eksik etiket için taranacak; başlık, sanatçı ve albümü " +
-            "dolu olanlar atlanır."
+        "$count tracks will be scanned for missing tags; those with title, artist and album " +
+            "filled are skipped."
     MetadataFetchWorker.Job.LYRICS ->
-        "$count parça eksik şarkı sözü için taranacak; sözü gömülü olanlar atlanır."
+        "$count tracks will be scanned for missing lyrics; those with embedded lyrics are skipped."
     MetadataFetchWorker.Job.GAIN ->
-        "$count parça ölçülecek; kazanç etiketi olanlar atlanır. Her parça bir kez " +
-            "tam hızda çözülür, genelde saniyenin altında."
+        "$count tracks will be measured; those with a gain tag are skipped. Each track is " +
+            "decoded once at full speed, usually in under a second."
 }
 
 /**
@@ -231,7 +231,7 @@ private fun LastFmField() {
             decorationBox = { inner ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
                     if (key.isEmpty()) {
-                        Text("API anahtarı (isteğe bağlı)", color = p.fg2, fontSize = 12.sp)
+                        Text("API key (optional)", color = p.fg2, fontSize = 12.sp)
                     }
                     inner()
                 }
@@ -359,7 +359,7 @@ private fun ForceCheck(checked: Boolean, enabled: Boolean, onChange: (Boolean) -
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            "Zorla (hepsini yeniden çek)",
+            "Force (re-fetch everything)",
             color = if (enabled) p.fg2 else p.fg2.copy(alpha = 0.45f),
             fontSize = 11.sp,
         )

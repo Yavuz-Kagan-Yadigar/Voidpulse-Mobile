@@ -66,7 +66,7 @@ fun QueuePanel(
     ) {
         if (over) {
             Text(
-                "Kuyruğa bırak",
+                "Drop into queue",
                 Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 color = p.accent,
                 fontSize = 11.sp,
@@ -78,10 +78,10 @@ fun QueuePanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("Up Next", Modifier.weight(1f), color = p.fg2, fontSize = 11.sp)
-            Text("${upcoming.size} parça", color = p.fg2, fontSize = 10.sp)
+            Text("${upcoming.size} tracks", color = p.fg2, fontSize = 10.sp)
             Spacer(Modifier.width(10.dp))
             Text(
-                "Temizle",
+                "Clear",
                 Modifier.clickable(onClick = onClear),
                 color = p.accent,
                 fontSize = 10.sp,
@@ -91,7 +91,7 @@ fun QueuePanel(
 
         if (upcoming.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Kuyruk boş", color = p.fg2, fontSize = 12.sp)
+                Text("Queue is empty", color = p.fg2, fontSize = 12.sp)
             }
             return@Column
         }
@@ -203,24 +203,24 @@ fun QueuePanel(
                         expanded = menuIndex == index,
                         onDismissRequest = { menuIndex = -1 },
                     ) {
-                        QueueMenuItem("▶  Çal", true) { onPlayAt(index); menuIndex = -1 }
-                        QueueMenuItem("⤒  En üste", index > 0) {
+                        QueueMenuItem("▶  Play", true) { onPlayAt(index); menuIndex = -1 }
+                        QueueMenuItem("⤒  Move to top", index > 0) {
                             onMove(index, 0); menuIndex = -1
                         }
-                        QueueMenuItem("▲  Yukarı", index > 0) {
+                        QueueMenuItem("▲  Up", index > 0) {
                             onMove(index, index - 1); menuIndex = -1
                         }
-                        QueueMenuItem("▼  Aşağı", index < upcoming.lastIndex) {
+                        QueueMenuItem("▼  Down", index < upcoming.lastIndex) {
                             onMove(index, index + 1); menuIndex = -1
                         }
-                        QueueMenuItem("⤓  En alta", index < upcoming.lastIndex) {
+                        QueueMenuItem("⤓  Move to bottom", index < upcoming.lastIndex) {
                             onMove(index, upcoming.lastIndex); menuIndex = -1
                         }
                         HorizontalDivider(color = p.border)
-                        QueueMenuItem("✕  Kuyruktan çıkar", true) {
+                        QueueMenuItem("✕  Remove from queue", true) {
                             onRemove(index); menuIndex = -1
                         }
-                        QueueMenuItem("✕  Kuyruğu temizle", true) {
+                        QueueMenuItem("✕  Clear queue", true) {
                             onClear(); menuIndex = -1
                         }
                     }

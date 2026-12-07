@@ -684,7 +684,7 @@ private val SORT_BAR_KEYS = listOf(
  * Nothing else. The view toggle and the fetch menu used to sit here after the
  * old header row was dropped, but they were two more things competing with the
  * chips for a phone's width -- and both already live in the settings sheet
- * (VIEW > Yerleşim, FETCH), which is where the desktop keeps them too.
+ * (VIEW > Layout, FETCH), which is where the desktop keeps them too.
  */
 @Composable
 private fun SortBar(
@@ -705,7 +705,7 @@ private fun SortBar(
     ) {
         if (showMenu) {
             IconButton(onShowSidebar, Modifier.size(32.dp)) {
-                Icon(Icons.Default.Menu, "Kenar çubuğu", tint = p.fg2,
+                Icon(Icons.Default.Menu, "Sidebar", tint = p.fg2,
                     modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.width(4.dp))

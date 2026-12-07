@@ -73,7 +73,7 @@ internal fun CoverBox(
 ) {
     val p = VoidTheme.palette
     val accent = if (accentCovers) p.accent.toArgb() else null
-    // "Kapalı" means no artwork at all -- not a placeholder where the artwork
+    // "Off" means no artwork at all -- not a placeholder where the artwork
     // would be. The desktop leaves the space out entirely and shifts the text
     // left (views.py:1387: the cover block is inside `if self._cover_on`), so
     // there is nothing to draw here either.
@@ -151,7 +151,7 @@ fun LibraryScreen(
         if (scanning) LinearProgressIndicator(Modifier.fillMaxWidth())
 
         Text(
-            text = if (query.isBlank()) "$total parça" else "${tracks.size} / $total parça",
+            text = if (query.isBlank()) "$total tracks" else "${tracks.size} / $total tracks",
             style = MaterialTheme.typography.labelMedium,
             color = p.fg2,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
@@ -213,7 +213,7 @@ private fun EmptyState(filtered: Boolean) {
             )
             Spacer(Modifier.height(12.dp))
             Text(
-                if (filtered) "Eşleşen parça yok" else "Kütüphane boş",
+                if (filtered) "No matching tracks" else "Library is empty",
                 color = VoidTheme.palette.fg2,
             )
         }
@@ -310,20 +310,20 @@ fun NowPlayingScreen(
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onPrevious, Modifier.size(56.dp)) {
-                    Icon(Icons.Default.SkipPrevious, "Önceki", tint = p.fg,
+                    Icon(Icons.Default.SkipPrevious, "Previous", tint = p.fg,
                         modifier = Modifier.size(36.dp))
                 }
                 Spacer(Modifier.width(12.dp))
                 PlayButton(state.isPlaying, 72.dp, onPlayPause)
                 Spacer(Modifier.width(12.dp))
                 IconButton(onNext, Modifier.size(56.dp)) {
-                    Icon(Icons.Default.SkipNext, "Sonraki", tint = p.fg,
+                    Icon(Icons.Default.SkipNext, "Next", tint = p.fg,
                         modifier = Modifier.size(36.dp))
                 }
             }
 
             IconButton(onBlackout) {
-                Icon(Icons.Default.DarkMode, "OLED karartma", tint = p.fg2)
+                Icon(Icons.Default.DarkMode, "OLED blackout", tint = p.fg2)
             }
         }
     }

@@ -615,8 +615,8 @@ private fun VoidPulseApp(
                 )
                 androidx.compose.foundation.layout.Spacer(Modifier.height(12.dp))
                 androidx.compose.material3.Text(
-                    if (outputDetail.isBlank()) "Çıkış hazırlanıyor…"
-                    else "Çıkış $outputDetail için hazırlanıyor…",
+                    if (outputDetail.isBlank()) "Preparing output…"
+                    else "Preparing output for $outputDetail…",
                     color = org.voidpulse.ui.theme.VoidTheme.palette.fg,
                     fontSize = 13.sp,
                 )
@@ -685,9 +685,9 @@ private fun PermissionGate(onRequest: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(32.dp),
         ) {
-            Text("VoidPulse müzik kütüphanenize erişmek için izin istiyor.")
+            Text("VoidPulse needs permission to access your music library.")
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onRequest) { Text("İzin ver") }
+            Button(onClick = onRequest) { Text("Allow") }
         }
     }
 }
@@ -708,15 +708,15 @@ private fun MusicFolderGate(onPick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(32.dp),
         ) {
-            Text("Müzik klasörünüzü seçin.")
+            Text("Choose your music folder.")
             Spacer(Modifier.height(6.dp))
             Text(
-                "Kütüphane yalnızca bu klasörün altındaki dosyalardan oluşur; " +
-                    "bildirim ve zil sesleri dışarıda kalır.",
+                "The library is built only from files under this folder; " +
+                    "notification and ringtone sounds are left out.",
                 color = org.voidpulse.ui.theme.VoidTheme.palette.fg2,
             )
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onPick) { Text("Klasör seç") }
+            Button(onClick = onPick) { Text("Choose folder") }
         }
     }
 }
@@ -727,22 +727,22 @@ private fun NewPlaylistDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit
     var name by remember { mutableStateOf("") }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Yeni çalma listesi") },
+        title = { Text("New playlist") },
         text = {
             androidx.compose.material3.OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
                 singleLine = true,
-                placeholder = { Text("Ad") },
+                placeholder = { Text("Name") },
             )
         },
         confirmButton = {
             androidx.compose.material3.TextButton(
                 onClick = { if (name.isNotBlank()) onConfirm(name.trim()) },
-            ) { Text("Oluştur") }
+            ) { Text("Create") }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Vazgeç") }
+            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
 }

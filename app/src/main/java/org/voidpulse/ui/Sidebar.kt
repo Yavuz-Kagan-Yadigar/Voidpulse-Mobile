@@ -39,7 +39,7 @@ data class Playlist(
     val label: String,
     val trackIds: List<Long> = emptyList(),
     /**
-     * The SAF tree this playlist mirrors, for the ones made by "Klasör Ekle".
+     * The SAF tree this playlist mirrors, for the ones made by "Add Folder".
      *
      * A refresh re-walks the folder and folds whatever is new into the same
      * playlist, so files dropped into it by another app turn up here without
@@ -141,7 +141,7 @@ fun Sidebar(
                 // The activity's key handler has to know, or Space in the
                 // search box would pause playback instead of typing.
                 .onFocusChanged { state -> activity?.searchHasFocus = state.isFocused },
-            placeholder = { Text("Ara", fontSize = 12.sp) },
+            placeholder = { Text("Search", fontSize = 12.sp) },
             singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
             shape = rememberShape(24.dp),
@@ -186,18 +186,18 @@ fun Sidebar(
                     // The desktop's hold menu on a playlist row: rename, then
                     // the two move actions (sidebar.py:287).
                     DropdownMenu(menuIndex == index, { menuIndex = -1 }) {
-                        SidebarMenuItem("✎  Yeniden adlandır", true) {
+                        SidebarMenuItem("✎  Rename", true) {
                             renaming = pl; menuIndex = -1
                         }
                         HorizontalDivider(color = p.border)
-                        SidebarMenuItem("▲  Yukarı", index > 0) {
+                        SidebarMenuItem("▲  Up", index > 0) {
                             onMovePlaylist(index, index - 1); menuIndex = -1
                         }
-                        SidebarMenuItem("▼  Aşağı", index < playlists.lastIndex) {
+                        SidebarMenuItem("▼  Down", index < playlists.lastIndex) {
                             onMovePlaylist(index, index + 1); menuIndex = -1
                         }
                         HorizontalDivider(color = p.border)
-                        SidebarMenuItem("✕  Kaldır", true) {
+                        SidebarMenuItem("✕  Remove", true) {
                             onRemovePlaylist(pl); menuIndex = -1
                         }
                     }
@@ -291,18 +291,18 @@ private fun SidebarBand(
                     // Same hold menu as the column form; on a chip it is the
                     // only way to reach rename, move and remove.
                     DropdownMenu(menuIndex == index, { menuIndex = -1 }) {
-                        SidebarMenuItem("✎  Yeniden adlandır", true) {
+                        SidebarMenuItem("✎  Rename", true) {
                             renaming = pl; menuIndex = -1
                         }
                         HorizontalDivider(color = p.border)
-                        SidebarMenuItem("◀  Sola", index > 0) {
+                        SidebarMenuItem("◀  Left", index > 0) {
                             onMovePlaylist(index, index - 1); menuIndex = -1
                         }
-                        SidebarMenuItem("▶  Sağa", index < playlists.lastIndex) {
+                        SidebarMenuItem("▶  Right", index < playlists.lastIndex) {
                             onMovePlaylist(index, index + 1); menuIndex = -1
                         }
                         HorizontalDivider(color = p.border)
-                        SidebarMenuItem("✕  Kaldır", true) {
+                        SidebarMenuItem("✕  Remove", true) {
                             onRemovePlaylist(pl); menuIndex = -1
                         }
                     }
@@ -339,7 +339,7 @@ private fun BasicSearchField(
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
-        if (query.isEmpty()) Text("Ara", color = p.fg2, fontSize = 13.sp)
+        if (query.isEmpty()) Text("Search", color = p.fg2, fontSize = 13.sp)
         androidx.compose.foundation.text.BasicTextField(
             value = query,
             onValueChange = onQueryChange,
@@ -429,7 +429,7 @@ private fun SidebarRow(
         Text(trailing, color = p.fg2, fontSize = 10.sp)
         if (onRemove != null) {
             IconButton(onRemove, Modifier.size(24.dp)) {
-                Icon(Icons.Default.Close, "Kaldır", tint = p.fg2, modifier = Modifier.size(14.dp))
+                Icon(Icons.Default.Close, "Remove", tint = p.fg2, modifier = Modifier.size(14.dp))
             }
         }
     }
@@ -471,7 +471,7 @@ private fun LibraryMenuButton(
             Icon(Icons.Default.Menu, null, tint = p.fg2, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(6.dp))
             Text(
-                "Kütüphane\nYönetimi",
+                "Library\nManagement",
                 color = if (open) p.accent else p.fg2,
                 fontSize = 11.sp,
                 lineHeight = 12.sp,
@@ -517,7 +517,7 @@ private fun LibraryMenuChip(
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                "Kütüphane\nYönetimi",
+                "Library\nManagement",
                 color = if (open) p.accent else p.fg2,
                 fontSize = 11.sp,
                 lineHeight = 12.sp,
@@ -538,8 +538,8 @@ private fun LibraryMenuChip(
  * radius (rememberShape). Hairlines split the groups the way the desktop popup
  * does: sources, then playlist operations, then the batch fetches, then rename.
  *
- * The fetch entries are verbs ("Kapakları çek" rather than the settings
- * sheet's bare "Kapak"), because in a menu an entry is an action rather than a
+ * The fetch entries are verbs ("Fetch covers" rather than the settings
+ * sheet's bare "Cover"), because in a menu an entry is an action rather than a
  * chip sitting under a heading.
  */
 @Composable
@@ -562,27 +562,27 @@ private fun LibraryMenuDropdown(
         containerColor = p.bg3,
         shape = shape,
     ) {
-        SidebarMenuItem("+  Klasör Ekle", true) { onAddFolder(); onDismiss() }
-        SidebarMenuItem("+  M3U İçe Aktar", true) { onImportM3u(); onDismiss() }
+        SidebarMenuItem("+  Add Folder", true) { onAddFolder(); onDismiss() }
+        SidebarMenuItem("+  Import M3U", true) { onImportM3u(); onDismiss() }
         HorizontalDivider(color = p.border2)
-        SidebarMenuItem("+  Yeni Çalma Listesi", true) { onCreatePlaylist(); onDismiss() }
-        SidebarMenuItem("↺  Kütüphaneyi Yenile", true) { onRefresh(); onDismiss() }
-        SidebarMenuItem("↑  M3U8 Olarak Dışa Aktar", true) { onExportM3u(); onDismiss() }
+        SidebarMenuItem("+  New Playlist", true) { onCreatePlaylist(); onDismiss() }
+        SidebarMenuItem("↺  Refresh Library", true) { onRefresh(); onDismiss() }
+        SidebarMenuItem("↑  Export as M3U8", true) { onExportM3u(); onDismiss() }
         HorizontalDivider(color = p.border2)
-        SidebarMenuItem("⇩  Kapakları çek", true) {
+        SidebarMenuItem("⇩  Fetch covers", true) {
             onFetch(org.voidpulse.work.MetadataFetchWorker.Job.COVER); onDismiss()
         }
-        SidebarMenuItem("⇩  Sözleri çek", true) {
+        SidebarMenuItem("⇩  Fetch lyrics", true) {
             onFetch(org.voidpulse.work.MetadataFetchWorker.Job.LYRICS); onDismiss()
         }
-        SidebarMenuItem("⇩  Etiketleri çek", true) {
+        SidebarMenuItem("⇩  Fetch tags", true) {
             onFetch(org.voidpulse.work.MetadataFetchWorker.Job.TAGS); onDismiss()
         }
-        SidebarMenuItem("⇩  Kazanç ölçü", true) {
+        SidebarMenuItem("⇩  Measure gain", true) {
             onFetch(org.voidpulse.work.MetadataFetchWorker.Job.GAIN); onDismiss()
         }
         HorizontalDivider(color = p.border2)
-        SidebarMenuItem("✎  Yeniden adlandır…", true) {
+        SidebarMenuItem("✎  Rename…", true) {
             onRenameLibrary(); onDismiss()
         }
     }
@@ -607,7 +607,7 @@ private fun RenamePlaylistDialog(
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = p.bg2,
-        title = { Text("Çalma listesini yeniden adlandır", color = p.fg, fontSize = 15.sp) },
+        title = { Text("Rename playlist", color = p.fg, fontSize = 15.sp) },
         text = {
             androidx.compose.material3.OutlinedTextField(
                 value = name,
@@ -619,10 +619,10 @@ private fun RenamePlaylistDialog(
         confirmButton = {
             androidx.compose.material3.TextButton(
                 onClick = { if (name.isNotBlank()) onConfirm(name.trim()) },
-            ) { Text("Kaydet", color = p.accent) }
+            ) { Text("Save", color = p.accent) }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onDismiss) { Text("Vazgeç", color = p.fg2) }
+            androidx.compose.material3.TextButton(onDismiss) { Text("Cancel", color = p.fg2) }
         },
     )
 }

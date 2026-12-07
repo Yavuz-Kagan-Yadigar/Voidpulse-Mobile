@@ -76,7 +76,7 @@ fun TagEditDialog(
                 runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }
                     .getOrNull()
             }
-            if (bytes == null) error = "Görsel okunamadı"
+            if (bytes == null) error = "Could not read the image"
             else {
                 newCover = bytes
                 coverAction = CoverAction.SET
@@ -98,7 +98,7 @@ fun TagEditDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Etiketleri düzenle") },
+        title = { Text("Edit tags") },
         text = {
             if (loading) {
                 Box(Modifier.fillMaxWidth().height(120.dp), Alignment_Center) {
@@ -123,7 +123,7 @@ fun TagEditDialog(
                                     )
                                 }
                                 coverBusy = false
-                                if (bytes == null) error = "Kapak bulunamadı"
+                                if (bytes == null) error = "Cover not found"
                                 else { newCover = bytes; coverAction = CoverAction.SET }
                             }
                         },
@@ -134,7 +134,7 @@ fun TagEditDialog(
                     // (dialogs_edit.py:305) -- a guess must not overwrite a tag
                     // the user has already curated.
                     DialogButton(
-                        if (tagsBusy) "Aranıyor…" else "Etiketleri otomatik doldur",
+                        if (tagsBusy) "Searching…" else "Auto-fill tags",
                         enabled = !tagsBusy,
                     ) {
                         tagsBusy = true
@@ -150,7 +150,7 @@ fun TagEditDialog(
                             if (artist.isBlank() && tags.artist.isNotBlank()) artist = tags.artist
                             if (album.isBlank() && tags.album.isNotBlank()) album = tags.album
                             if (year.isBlank() && tags.date.isNotBlank()) year = tags.date
-                            if (tags.isEmpty) error = "Sonuç bulunamadı"
+                            if (tags.isEmpty) error = "No results found"
                         }
                     }
                     Spacer(Modifier.height(6.dp))
@@ -160,7 +160,7 @@ fun TagEditDialog(
                     // and a synced result beats a plain one even if it is slow
                     // to arrive, so every source is waited out.
                     DialogButton(
-                        if (lyricsBusy) "Aranıyor…" else "Şarkı sözü çek",
+                        if (lyricsBusy) "Searching…" else "Fetch lyrics",
                         enabled = !lyricsBusy,
                     ) {
                         lyricsBusy = true
@@ -179,15 +179,15 @@ fun TagEditDialog(
                                     )
                                 } ?: found.plain
                             }
-                            if (text.isNullOrBlank()) error = "Şarkı sözü bulunamadı"
+                            if (text.isNullOrBlank()) error = "Lyrics not found"
                             else {
                                 val r = withContext(Dispatchers.IO) {
                                     TagIo.embedLyrics(context, track.uri, text)
                                 }
                                 error = when (r) {
-                                    is WriteResult.Success -> "Şarkı sözü kaydedildi"
+                                    is WriteResult.Success -> "Lyrics saved"
                                     is WriteResult.NeedsPermission ->
-                                        "Bu dosyaya yazmak için izin gerekiyor"
+                                        "Permission required to write to this file"
                                     is WriteResult.Failed -> r.reason
                                 }
                             }
@@ -195,11 +195,11 @@ fun TagEditDialog(
                         }
                     }
                     Spacer(Modifier.height(10.dp))
-                    Field("Başlık", title) { title = it }
-                    Field("Sanatçı", artist) { artist = it }
-                    Field("Albüm", album) { album = it }
-                    Field("Tür", genre) { genre = it }
-                    Field("Yıl", year) { year = it.filter(Char::isDigit).take(4) }
+                    Field("Title", title) { title = it }
+                    Field("Artist", artist) { artist = it }
+                    Field("Album", album) { album = it }
+                    Field("Genre", genre) { genre = it }
+                    Field("Year", year) { year = it.filter(Char::isDigit).take(4) }
                     error?.let {
                         Spacer(Modifier.height(8.dp))
                         Text(it, color = VoidTheme.palette.accent, fontSize = 12.sp)
@@ -244,14 +244,14 @@ fun TagEditDialog(
                         when (result) {
                             is WriteResult.Success -> onSaved()
                             is WriteResult.NeedsPermission ->
-                                error = "Bu dosyaya yazmak için izin gerekiyor"
+                                error = "Permission required to write to this file"
                             is WriteResult.Failed -> error = result.reason
                         }
                     }
                 },
-            ) { Text(if (saving) "Kaydediliyor…" else "Kaydet") }
+            ) { Text(if (saving) "Saving…" else "Save") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -290,9 +290,9 @@ fun LyricsEditDialog(
         onDismissRequest = onDismiss,
         title = {
             Column {
-                Text("Şarkı sözü")
+                Text("Lyrics")
                 Text(
-                    if (synced) "senkronize (LRC)" else "düz metin",
+                    if (synced) "synced (LRC)" else "plain text",
                     color = if (synced) VoidTheme.palette.accent else VoidTheme.palette.fg2,
                     fontSize = 11.sp,
                 )
@@ -306,7 +306,7 @@ fun LyricsEditDialog(
                     enabled = !loading,
                     modifier = Modifier.fillMaxWidth().height(280.dp),
                     placeholder = {
-                        Text(if (loading) "Okunuyor…" else "[00:12.00]Satır…")
+                        Text(if (loading) "Reading…" else "[00:12.00]Line…")
                     },
                 )
                 error?.let {
@@ -328,14 +328,14 @@ fun LyricsEditDialog(
                         when (result) {
                             is WriteResult.Success -> onSaved()
                             is WriteResult.NeedsPermission ->
-                                error = "Bu dosyaya yazmak için izin gerekiyor"
+                                error = "Permission required to write to this file"
                             is WriteResult.Failed -> error = result.reason
                         }
                     }
                 },
-            ) { Text(if (saving) "Kaydediliyor…" else "Kaydet") }
+            ) { Text(if (saving) "Saving…" else "Save") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -364,19 +364,19 @@ fun RenameDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Toplu yeniden adlandır") },
+        title = { Text("Batch rename") },
         text = {
             Column {
                 OutlinedTextField(
                     value = pattern,
                     onValueChange = { pattern = it },
-                    label = { Text("Desen") },
+                    label = { Text("Pattern") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "%F dosya adı · %A sanatçı · %T başlık · %C albüm",
+                    "%F filename · %A artist · %T title · %C album",
                     color = VoidTheme.palette.fg2, fontSize = 11.sp,
                 )
                 if (bad.isNotEmpty()) {
@@ -384,12 +384,12 @@ fun RenameDialog(
                     // than expanding it to nothing (library.py:74): a typo'd
                     // %X would quietly delete part of every filename.
                     Text(
-                        "Geçersiz: " + bad.joinToString(" "),
+                        "Invalid: " + bad.joinToString(" "),
                         color = VoidTheme.palette.accent, fontSize = 11.sp,
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                Text("Önizleme (${tracks.size} dosya):",
+                Text("Preview (${tracks.size} files):",
                     color = VoidTheme.palette.fg2, fontSize = 11.sp)
                 preview.forEach {
                     Text(
@@ -403,9 +403,9 @@ fun RenameDialog(
             TextButton(
                 enabled = bad.isEmpty() && pattern.isNotBlank(),
                 onClick = { onConfirm(pattern) },
-            ) { Text("Yeniden adlandır") }
+            ) { Text("Rename") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -470,18 +470,18 @@ private fun CoverEditor(
                     contentScale = ContentScale.Crop,
                 )
                 else -> Text(
-                    if (action == CoverAction.REMOVE) "Kaldırıldı" else "Kapak yok",
+                    if (action == CoverAction.REMOVE) "Removed" else "No cover",
                     color = p.fg2, fontSize = 10.sp,
                 )
             }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            DialogButton("Dosyadan seç", enabled = !busy, onClick = onPick)
+            DialogButton("Choose from file", enabled = !busy, onClick = onPick)
             Spacer(Modifier.height(6.dp))
-            DialogButton("İnternette ara", enabled = !busy, onClick = onSearch)
+            DialogButton("Search online", enabled = !busy, onClick = onSearch)
             Spacer(Modifier.height(6.dp))
-            DialogButton("Kapağı kaldır", enabled = !busy, onClick = onRemove)
+            DialogButton("Remove cover", enabled = !busy, onClick = onRemove)
         }
     }
 }

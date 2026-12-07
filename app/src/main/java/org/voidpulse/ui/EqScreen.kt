@@ -106,7 +106,7 @@ fun EqScreen(
             TopAppBar(
                 title = { Text("PARAMETRIC EQ", fontSize = 14.sp) },
                 navigationIcon = {
-                    IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri") }
+                    IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
                 },
                 actions = {
                     Text("EQ", color = p.fg2, fontSize = 12.sp)
@@ -168,8 +168,8 @@ fun EqScreen(
                     // on (player.py commit 2151123); the limiter only pads its
                     // own ceiling on top.
                     Text(
-                        "Otomatik tavan payı: −%.1f dB".format(headroom) +
-                            if (limiter) "  (+1 dB limiter tavanı)" else "",
+                        "Automatic headroom: −%.1f dB".format(headroom) +
+                            if (limiter) "  (+1 dB limiter ceiling)" else "",
                         color = p.fg2,
                         fontSize = 11.sp,
                         modifier = Modifier.padding(horizontal = 14.dp),
@@ -192,7 +192,7 @@ fun EqScreen(
                 if (bands.isEmpty()) {
                     item {
                         Text(
-                            "Bant yok — \"+ Add Band\" ile ekleyin",
+                            "No bands — add one with \"+ Add Band\"",
                             color = p.fg2,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
@@ -263,7 +263,7 @@ private fun OutputSection(
                 DspSettings.stereoWidth.value = it.toInt()
             }
         }
-        ToggleRow("Limiter (−1 dBFS duvar)", limiter) {
+        ToggleRow("Limiter (−1 dBFS ceiling)", limiter) {
             DspSettings.limiterEnabled.value = it
         }
         ToggleRow("Loudness Normalization", loudness) { DspSettings.setLoudnessNorm(it) }
@@ -273,8 +273,8 @@ private fun OutputSection(
             // can say so.
             Text(
                 if (trackGain != 0.0)
-                    "Bu parça: %+.2f dB (ReplayGain etiketi)".format(trackGain)
-                else "Bu parçada ReplayGain etiketi yok — kazanç uygulanmıyor",
+                    "This track: %+.2f dB (ReplayGain tag)".format(trackGain)
+                else "No ReplayGain tag on this track — no gain applied",
                 color = p.fg2,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
@@ -312,7 +312,7 @@ private fun ProfileRow(names: List<String>, current: String) {
                 value = nameField,
                 onValueChange = { nameField = it },
                 singleLine = true,
-                placeholder = { Text("profil adı", fontSize = 12.sp) },
+                placeholder = { Text("profile name", fontSize = 12.sp) },
                 textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp),
                 shape = shape,
                 modifier = Modifier.fillMaxWidth(),
@@ -320,7 +320,7 @@ private fun ProfileRow(names: List<String>, current: String) {
                     // A caret, not a plus: this opens a list of profiles, and
                     // a plus said "this creates one".
                     IconButton({ menu = true }) {
-                        Icon(Icons.Default.ArrowDropDown, "Profiller", tint = p.fg2)
+                        Icon(Icons.Default.ArrowDropDown, "Profiles", tint = p.fg2)
                     }
                 },
             )
@@ -328,7 +328,7 @@ private fun ProfileRow(names: List<String>, current: String) {
                 // Always offered, so the list is never a dead end when every
                 // profile is a saved one and you want a fresh name.
                 DropdownMenuItem(
-                    text = { Text("Yeni profil…") },
+                    text = { Text("New profile…") },
                     onClick = { nameField = ""; EqProfiles.startNew(); menu = false },
                 )
                 if (names.isNotEmpty()) HorizontalDivider(color = p.border)
@@ -533,7 +533,7 @@ private fun BandRow(index: Int, count: Int, band: EqBand) {
             }
             Spacer(Modifier.weight(1f))
             IconButton({ DspSettings.removeBand(index) }, Modifier.size(26.dp)) {
-                Icon(Icons.Default.Remove, "Bandı kaldır", tint = p.fg2,
+                Icon(Icons.Default.Remove, "Remove band", tint = p.fg2,
                     modifier = Modifier.size(15.dp))
             }
         }

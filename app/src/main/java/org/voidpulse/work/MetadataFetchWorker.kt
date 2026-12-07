@@ -103,13 +103,13 @@ class MetadataFetchWorker(
                         skipped++
                         if (force) {
                             FetchLog.add(
-                                job, "ATLA  ${item.name} — ${step.reason}", FetchLog.Level.SKIP,
+                                job, "SKIP  ${item.name} — ${step.reason}", FetchLog.Level.SKIP,
                             )
                         }
                     }
                     is Step.NeedsPermission -> {
                         needsPermission++
-                        FetchLog.add(job, "İZİN  ${item.name} — ${step.reason}", FetchLog.Level.FAIL)
+                        FetchLog.add(job, "PERM  ${item.name} — ${step.reason}", FetchLog.Level.FAIL)
                     }
                     // Not while stopping: cancelling mid-track surfaces as a
                     // "Job was cancelled" failure on whatever was in flight,
@@ -128,7 +128,7 @@ class MetadataFetchWorker(
             // anywhere -- including inside a network call, which never returns
             // to the `isStopped` check. `stopped` is a no-op once the run has
             // reported its own outcome, so a normal finish is left alone.
-            FetchLog.stopped(job, "İptal edildi — $processed/${queue.size}, $found sonuç")
+            FetchLog.stopped(job, "Cancelled — $processed/${queue.size}, $found results")
         }
         if (isStopped) return@withContext Result.success(summary(found, processed, needsPermission))
         // Artwork written into the files makes every cached cover for them a
@@ -153,10 +153,10 @@ class MetadataFetchWorker(
         skipped: Int,
     ): String {
         val head = when (job) {
-            Job.COVER -> "$total parçadan $found tanesine kapak bulundu."
-            Job.TAGS -> "$total parçadan $found tanesinin etiketi güncellendi."
-            Job.LYRICS -> "$total parçadan $found tanesine şarkı sözü gömüldü."
-            Job.GAIN -> "$total parçadan $found tanesinin kazancı ölçüldü."
+            Job.COVER -> "Found cover art for $found of $total tracks."
+            Job.TAGS -> "Updated tags for $found of $total tracks."
+            Job.LYRICS -> "Embedded lyrics for $found of $total tracks."
+            Job.GAIN -> "Measured gain for $found of $total tracks."
         }
         // The skipped count belongs in the summary even though the lines
         // themselves are hidden: without it a library that already has
@@ -164,8 +164,8 @@ class MetadataFetchWorker(
         // failed rather than one with nothing to do.
         return buildString {
             append(head)
-            if (skipped > 0) append("  ($skipped atlandı)")
-            if (denied > 0) append("  ($denied dosya yazma izni bekliyor)")
+            if (skipped > 0) append("  ($skipped skipped)")
+            if (denied > 0) append("  ($denied awaiting file write permission)")
         }
     }
 
@@ -173,12 +173,12 @@ class MetadataFetchWorker(
         // Existing tags are the search terms; without artist or title there is
         // nothing to look up, so skip rather than guess from the filename.
         val info = TagIo.readTags(applicationContext, uri)
-            ?: return Step.Failed("etiketler okunamadı")
+            ?: return Step.Failed("could not read tags")
         // A failure, not a skip: nothing can be looked up for this file and
         // the user is the only one who can fix it, so it stays in the log
         // whether or not Force is on.
         if (job != Job.GAIN && info.artist.isBlank() && info.title.isBlank()) {
-            return Step.Failed("arama için sanatçı/başlık yok")
+            return Step.Failed("no artist/title to search with")
         }
 
         val detail: String
@@ -186,21 +186,21 @@ class MetadataFetchWorker(
             Job.COVER -> {
                 // Never overwrite existing art -- unless the user asked for it
                 // with Force, which is what that checkbox means.
-                if (info.hasPicture && !force) return Step.Skipped("kapak zaten var")
+                if (info.hasPicture && !force) return Step.Skipped("cover already present")
                 val bytes = MetadataSources.fetchCover(
                     info.artist, info.title, info.album, stop = { isStopped },
-                ) ?: return Step.Failed("kaynaklarda kapak yok")
+                ) ?: return Step.Failed("no cover in sources")
                 detail = "  [%d KB]".format(bytes.size / 1024)
                 TagIo.embedCover(applicationContext, uri, bytes)
             }
             Job.TAGS -> {
                 val complete = info.title.isNotBlank() && info.artist.isNotBlank() &&
                     info.album.isNotBlank()
-                if (complete && !force) return Step.Skipped("etiketler tam")
+                if (complete && !force) return Step.Skipped("tags complete")
                 val tags = MetadataSources.lookupTags(
                     info.artist, info.title, stop = { isStopped },
                 )
-                if (tags.isEmpty) return Step.Failed("çevrimiçi eşleşme yok")
+                if (tags.isEmpty) return Step.Failed("no online match")
                 // Only fill blanks: an online guess must not overwrite a tag
                 // the user has already curated. Force is the exception, and
                 // then only where the lookup actually returned something.
@@ -212,12 +212,12 @@ class MetadataFetchWorker(
                     .takeIf { it.isNotBlank() && it != info.album }
                 val year = if (info.year == 0 || force) tags.date.toIntOrNull() ?: -1 else -1
                 val filled = buildList {
-                    title?.let { add("başlık=$it") }
-                    artist?.let { add("sanatçı=$it") }
-                    album?.let { add("albüm=$it") }
-                    if (year > 0 && year != info.year) add("yıl=$year")
+                    title?.let { add("title=$it") }
+                    artist?.let { add("artist=$it") }
+                    album?.let { add("album=$it") }
+                    if (year > 0 && year != info.year) add("year=$year")
                 }
-                if (filled.isEmpty()) return Step.Skipped("yeni bilgi yok")
+                if (filled.isEmpty()) return Step.Skipped("no new info")
                 detail = "  [${filled.joinToString(", ")}]"
                 TagIo.writeTags(
                     applicationContext, uri,
@@ -234,7 +234,7 @@ class MetadataFetchWorker(
                 // files would otherwise be skipped forever as already done.
                 val hasLyrics = !existing.isNullOrBlank() &&
                     !existing.equals("null", ignoreCase = true)
-                if (!force && hasLyrics) return Step.Skipped("sözler zaten gömülü")
+                if (!force && hasLyrics) return Step.Skipped("lyrics already embedded")
                 val lyrics = LyricsSources.fetch(
                     info.artist, info.title, info.album, (info.lengthMs / 1000).toInt(),
                 )
@@ -246,8 +246,8 @@ class MetadataFetchWorker(
                         )
                     }
                     ?: lyrics.plain
-                if (text.isNullOrBlank()) return Step.Failed("kaynaklarda söz yok")
-                val kind = if (lyrics.synced != null) "senkron" else "düz"
+                if (text.isNullOrBlank()) return Step.Failed("no lyrics in sources")
+                val kind = if (lyrics.synced != null) "synced" else "plain"
                 detail = "  [${lyrics.source.ifBlank { "?" }}, $kind]"
                 TagIo.embedLyrics(applicationContext, uri, text)
             }
@@ -257,10 +257,10 @@ class MetadataFetchWorker(
                 // cheap to redo, but a tag the user (or another tool) wrote is
                 // theirs.
                 if (info.replayGainTrackDb != null && !force) {
-                    return Step.Skipped("kazanç etiketi zaten var")
+                    return Step.Skipped("gain tag already present")
                 }
                 val measured = LoudnessAnalyzer().analyse(applicationContext, uri)
-                    ?: return Step.Failed("çözümlenemedi")
+                    ?: return Step.Failed("could not decode")
                 detail = "  [%+.2f dB]".format(measured.gainDb)
                 TagIo.writeReplayGain(
                     applicationContext, uri, measured.gainDb, measured.peak,
@@ -269,8 +269,8 @@ class MetadataFetchWorker(
         }
         return when (result) {
             is WriteResult.Success -> Step.Wrote(detail)
-            is WriteResult.NeedsPermission -> Step.NeedsPermission("dosyaya yazma izni yok")
-            is WriteResult.Failed -> Step.Failed(result.reason.ifBlank { "yazılamadı" })
+            is WriteResult.NeedsPermission -> Step.NeedsPermission("no permission to write to file")
+            is WriteResult.Failed -> Step.Failed(result.reason.ifBlank { "could not write" })
         }
     }
 
@@ -325,10 +325,10 @@ class MetadataFetchWorker(
         private const val REPORT_INTERVAL_MS = 500L
 
         fun label(job: Job): String = when (job) {
-            Job.COVER -> "Kapak aranıyor"
-            Job.TAGS -> "Etiket aranıyor"
-            Job.LYRICS -> "Şarkı sözü aranıyor"
-            Job.GAIN -> "Ses seviyesi ölçülüyor"
+            Job.COVER -> "Searching for cover art"
+            Job.TAGS -> "Searching for tags"
+            Job.LYRICS -> "Searching for lyrics"
+            Job.GAIN -> "Measuring loudness"
         }
 
         fun uniqueName(job: Job): String = "voidpulse-fetch-${job.name}"

@@ -67,62 +67,62 @@ fun SettingsSheet(
             )
 
             Section("OVERLAY")
-            SwitchRow("Görselleştirme", UiSettings.overlayViz)
-            SwitchRow("Şarkı sözü", UiSettings.overlayLyrics)
-            SwitchRow("Saat", UiSettings.overlayClock)
-            IntSlider("Ölçek", UiSettings.overlayScale, 50..200) { "$it%" }
-            SwitchRow("Otomatik açılsın", UiSettings.overlayAutoTimeout)
-            IntSlider("Süre", UiSettings.overlayTimeoutSec, 10..300) { "${it}s" }
+            SwitchRow("Visualization", UiSettings.overlayViz)
+            SwitchRow("Lyrics", UiSettings.overlayLyrics)
+            SwitchRow("Clock", UiSettings.overlayClock)
+            IntSlider("Scale", UiSettings.overlayScale, 50..200) { "$it%" }
+            SwitchRow("Auto-open", UiSettings.overlayAutoTimeout)
+            IntSlider("Duration", UiSettings.overlayTimeoutSec, 10..300) { "${it}s" }
 
             Section("VIEW")
             Choice(
-                "Yerleşim",
+                "Layout",
                 UiSettings.layout,
                 UiSettings.Layout.entries,
             ) {
                 when (it) {
-                    UiSettings.Layout.LIST -> "Liste"
-                    UiSettings.Layout.GALLERY -> "Galeri"
+                    UiSettings.Layout.LIST -> "List"
+                    UiSettings.Layout.GALLERY -> "Gallery"
                     // Boustrophedon: rows alternate direction, so the eye
                     // carries on from where the previous row ended.
-                    UiSettings.Layout.GALLERY_SNAKE -> "Galeri ⇄"
+                    UiSettings.Layout.GALLERY_SNAKE -> "Gallery ⇄"
                 }
             }
             // Both go well below what the type needs, on purpose: the row and
             // the card centre their text, so past the bottom of the range the
             // list turns into a dense index of titles rather than something
             // unreadable, and that is the view people asked for on a tablet.
-            IntSlider("Liste boyu", UiSettings.listSize, 20..80) { "${it}px" }
-            IntSlider("Galeri boyu", UiSettings.gallerySize, 48..220) { "${it}px" }
-            Choice("Tema", UiSettings.themeMode, UiSettings.ThemeMode.entries) {
+            IntSlider("List size", UiSettings.listSize, 20..80) { "${it}px" }
+            IntSlider("Gallery size", UiSettings.gallerySize, 48..220) { "${it}px" }
+            Choice("Theme", UiSettings.themeMode, UiSettings.ThemeMode.entries) {
                 when (it) {
-                    UiSettings.ThemeMode.DARK -> "Koyu"
-                    UiSettings.ThemeMode.LIGHT -> "Açık"
-                    UiSettings.ThemeMode.SYSTEM -> "Sistem"
+                    UiSettings.ThemeMode.DARK -> "Dark"
+                    UiSettings.ThemeMode.LIGHT -> "Light"
+                    UiSettings.ThemeMode.SYSTEM -> "System"
                 }
             }
-            Choice("Kapak", UiSettings.coverMode, UiSettings.CoverMode.entries) {
+            Choice("Cover", UiSettings.coverMode, UiSettings.CoverMode.entries) {
                 when (it) {
-                    UiSettings.CoverMode.OFF -> "Kapalı"
-                    UiSettings.CoverMode.COVER -> "Kapak"
+                    UiSettings.CoverMode.OFF -> "Off"
+                    UiSettings.CoverMode.COVER -> "Cover"
                     UiSettings.CoverMode.ACCENT -> "Accent"
                 }
             }
             AccentPicker()
             // The one slider that reshapes everything: cards, covers, buttons,
             // popups. 0 is square, 100 a pill or a circle.
-            IntSlider("Köşeler", VoidRadius.percent, 0..100) { "$it%" }
-            SwitchRow("Galeride sanatçı", UiSettings.showArtistOnGallery)
-            SwitchRow("Galeride albüm", UiSettings.showAlbumsOnGallery)
-            SwitchRow("Galeride dosya bilgisi", UiSettings.showFileInfoOnGallery)
+            IntSlider("Corners", VoidRadius.percent, 0..100) { "$it%" }
+            SwitchRow("Artist in gallery", UiSettings.showArtistOnGallery)
+            SwitchRow("Album in gallery", UiSettings.showAlbumsOnGallery)
+            SwitchRow("File info in gallery", UiSettings.showFileInfoOnGallery)
 
             Section("AUDIO INFO")
             InfoRow("Format", audioInfo.format)
             InfoRow("DSP", audioInfo.dsp)
-            InfoRow("Cihaz", audioInfo.device)
+            InfoRow("Device", audioInfo.device)
             OutputDevicePicker()
-            SwitchRow("Adaptif örnekleme hızı", UiSettings.adaptiveSampleRate)
-            InfoRow("Hız planı", audioInfo.ratePlan)
+            SwitchRow("Adaptive sample rate", UiSettings.adaptiveSampleRate)
+            InfoRow("Rate plan", audioInfo.ratePlan)
             // Named for what it delivers rather than for what it aims at.
             // Measured on three devices with a USB DAC: the stream is always
             // SHARED and the mixer behaviour always `default`, so AudioFlinger
@@ -134,22 +134,22 @@ fun SettingsSheet(
             // read as a way to turn the equaliser off, which it is not.
             val bitPerfectOn by UiSettings.bitPerfectOutput.collectAsState()
             if (bitPerfectOn) {
-                SwitchRow("DSP'yi de devre dışı bırak", UiSettings.disableDsp)
+                SwitchRow("Disable DSP too", UiSettings.disableDsp)
                 // Off = shared stream in ~20 ms bursts: same rate handling, far
                 // fewer CPU wakeups. On = exclusive MMAP, ~2 ms callbacks.
-                SwitchRow("Exclusive (daha çok pil harcar)", UiSettings.exclusiveOutput)
+                SwitchRow("Exclusive (uses more battery)", UiSettings.exclusiveOutput)
                 val exclusiveOn by UiSettings.exclusiveOutput.collectAsState()
                 if (exclusiveOn) {
                     // The exclusive endpoint runs one rate; this decides what
                     // happens to files at any other.
-                    SwitchRow("Exclusive: diğer hızları çevir (soxr)", UiSettings.exclusiveConvert)
+                    SwitchRow("Exclusive: convert other rates (soxr)", UiSettings.exclusiveConvert)
                     InfoRow(
                         "",
                         if (UiSettings.exclusiveConvert.collectAsState().value)
-                            "Diğer hızdaki dosyalar soxr (VHQ) ile Exclusive'in hızına çevrilir; " +
-                                "bit-perfect değildir."
+                            "Files at other rates are converted to Exclusive's rate with soxr (VHQ); " +
+                                "not bit-perfect."
                         else
-                            "Diğer hızdaki dosyalar dosya hızında, dönüşümsüz, paylaşımlı çalar.",
+                            "Files at other rates play at file rate, unconverted, shared.",
                     )
                 }
                 // Why the switch may do nothing on this output: see
@@ -165,18 +165,18 @@ fun SettingsSheet(
                 if (exclusiveBlocked) {
                     InfoRow(
                         "",
-                        "Kulaklık/USB DAC'ta başka bir uygulamanın sesi açıkken bu telefonun " +
-                            "ses sunucusu çökebiliyor. Art arda iki kopmada Exclusive bu " +
-                            "oturum için kapanır.",
+                        "With another app's audio playing on a headphone/USB DAC, this phone's " +
+                            "audio server can crash. After two disconnects in a row, Exclusive " +
+                            "turns off for this session.",
                     )
                 }
             }
-            InfoRow("Çıkış yolu", audioInfo.outputPath)
+            InfoRow("Output path", audioInfo.outputPath)
 
             Section("VISUALIZATION")
-            SwitchRow("Açık", DspSettings.vizEnabled)
-            SwitchRow("Logaritmik ölçek", DspSettings.vizLogScale)
-            Choice("Tür", DspSettings.vizStyle, DspSettings.VizStyle.entries) {
+            SwitchRow("On", DspSettings.vizEnabled)
+            SwitchRow("Logarithmic scale", DspSettings.vizLogScale)
+            Choice("Type", DspSettings.vizStyle, DspSettings.VizStyle.entries) {
                 when (it) {
                     DspSettings.VizStyle.BARS -> "Bars"
                     DspSettings.VizStyle.FILL -> "Fill"
@@ -184,10 +184,10 @@ fun SettingsSheet(
                     DspSettings.VizStyle.LINE_FILL -> "Line+Fill"
                 }
             }
-            SwitchRow("Arka planda durdur", DspSettings.vizBackgroundOpt)
-            IntSlider("Gecikme", DspSettings.vizDelayMs, 0..3000) { "${it}ms" }
-            FloatSlider("Atalet", DspSettings.vizInertia, 0.1f..1f) { "%.0f%%".format(it * 100) }
-            FloatSlider("Parlaklık", DspSettings.vizBrightness, 0f..1f) {
+            SwitchRow("Stop in background", DspSettings.vizBackgroundOpt)
+            IntSlider("Delay", DspSettings.vizDelayMs, 0..3000) { "${it}ms" }
+            FloatSlider("Inertia", DspSettings.vizInertia, 0.1f..1f) { "%.0f%%".format(it * 100) }
+            FloatSlider("Brightness", DspSettings.vizBrightness, 0f..1f) {
                 "%.0f%%".format(it * 100)
             }
 
@@ -195,7 +195,7 @@ fun SettingsSheet(
             MusicRootRow()
 
             Section("FETCH")
-            SwitchRow("Otomatik şarkı sözü", UiSettings.autoLyrics)
+            SwitchRow("Automatic lyrics", UiSettings.autoLyrics)
             LastFmKeyRow()
             // The batch actions themselves (covers, lyrics, tags, gain and the
             // rename) are not settings: they act on the library, so they moved
@@ -213,33 +213,33 @@ fun SettingsSheet(
             ) {
                 // "Off" rather than "0.0s": zero disables the stage entirely,
                 // and %g-style trimming is the desktop's (_fmt_secs).
-                if (it <= 0) "Kapalı" else "%s s".format(trimZeros(it / 1000.0))
+                if (it <= 0) "Off" else "%s s".format(trimZeros(it / 1000.0))
             }
             IntSlider(
                 "Fade", UiSettings.fadeMs, 0..5000, step = 100,
                 enabled = !bitPerfectOn, disabledText = "Hi-Res",
             ) {
-                if (it <= 0) "Kapalı" else "${it}ms"
+                if (it <= 0) "Off" else "${it}ms"
             }
             if (bitPerfectOn) {
                 Text(
-                    "Hi-Res Output açıkken fade ve crossfade devre dışı: iki akış " +
-                        "aynı anda cihazın tek saatini paylaşamaz.",
+                    "With Hi-Res Output on, fade and crossfade are disabled: two streams " +
+                        "cannot share the device's single clock at the same time.",
                     color = VoidTheme.palette.fg2,
                     fontSize = 11.sp,
                     modifier = Modifier.padding(start = 112.dp, bottom = 4.dp),
                 )
             }
-            IntSlider("Uyku zamanlayıcı", UiSettings.sleepTimerMin, 0..360, step = 5) {
+            IntSlider("Sleep timer", UiSettings.sleepTimerMin, 0..360, step = 5) {
                 when {
-                    it <= 0 -> "Kapalı"
+                    it <= 0 -> "Off"
                     it >= 60 -> "%ds%02d".format(it / 60, it % 60)
-                    else -> "${it}dk"
+                    else -> "${it}min"
                 }
             }
             if (sleepRemainingSec > 0) {
                 Text(
-                    "kalan %d:%02d:%02d".format(
+                    "remaining %d:%02d:%02d".format(
                         sleepRemainingSec / 3600,
                         (sleepRemainingSec % 3600) / 60,
                         sleepRemainingSec % 60,
@@ -249,7 +249,7 @@ fun SettingsSheet(
                     modifier = Modifier.padding(start = 112.dp),
                 )
             }
-            IntSlider("Ses", UiSettings.volumePercent, 0..100) { "$it%" }
+            IntSlider("Volume", UiSettings.volumePercent, 0..100) { "$it%" }
         }
     }
 }
@@ -319,7 +319,7 @@ fun rememberAudioInfo(sampleRate: Int, bitDepth: Int, fileType: String): AudioIn
             }
             // What will actually happen to this file's rate. Asked of the
             // policy itself rather than recomputed here: the two disagreeing
-            // is how this line came to claim "geçiş" while AudioFlinger was
+            // is how this line came to claim "switching" while AudioFlinger was
             // resampling behind it (see OutputRatePolicy).
             val ratePlan = describeRatePlan(context, sampleRate, bitDepth)
             device to ratePlan
@@ -335,15 +335,15 @@ fun rememberAudioInfo(sampleRate: Int, bitDepth: Int, fileType: String): AudioIn
     val wantBitPerfect by UiSettings.bitPerfectOutput.collectAsState()
     val mixerOffer by produceState("—", context, wantBitPerfect, sampleRate) {
         value = withContext(kotlinx.coroutines.Dispatchers.IO) {
-            if (!wantBitPerfect) "kapalı"
+            if (!wantBitPerfect) "off"
             else {
                 val device = PreferredMixer.routedDevice(context)
                 val rates = device?.let { PreferredMixer.offeredRates(context, it) }.orEmpty()
                 when {
-                    device == null -> "yönlendirilen cihaz bilinmiyor"
-                    rates.isEmpty() -> "cihaz hız seçtirmiyor · paylaşımlı"
-                    sampleRate in rates -> "çıkış ${sampleRate / 1000f} kHz açılabiliyor"
-                    else -> "cihaz sunuyor: " + rates.sorted().joinToString(",") {
+                    device == null -> "routed device unknown"
+                    rates.isEmpty() -> "device offers no rate choice · shared"
+                    sampleRate in rates -> "output ${sampleRate / 1000f} kHz can be opened"
+                    else -> "device offers: " + rates.sorted().joinToString(",") {
                         "%.1f".format(it / 1000f)
                     }
                 }
@@ -393,7 +393,7 @@ private fun describeRatePlan(
     }
 
     // Asked of the policy itself rather than recomputed here: the two
-    // disagreeing is how this line came to claim "geçiş" while AudioFlinger was
+    // disagreeing is how this line came to claim "switching" while AudioFlinger was
     // resampling behind it (see OutputRatePolicy).
     val outRate = OutputRatePolicy.outputRateFor(
         context, sampleRate, C.ENCODING_PCM_16BIT, claimMixer = false,
@@ -441,7 +441,7 @@ private fun AccentPicker() {
     ) {
         Text("Accent", Modifier.width(112.dp), color = p.fg2, fontSize = 12.sp)
         if (dynamic) {
-            Text("sistem renklerinden", color = p.fg2, fontSize = 11.sp)
+            Text("from system colors", color = p.fg2, fontSize = 11.sp)
         } else {
             Box(
                 Modifier
@@ -637,10 +637,10 @@ private fun OutputDevicePicker() {
     val current = devices.firstOrNull { it.id == selectedId }
 
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Çıkış", Modifier.width(112.dp), color = p.fg2, fontSize = 12.sp)
+        Text("Output", Modifier.width(112.dp), color = p.fg2, fontSize = 12.sp)
         Box(Modifier.weight(1f)) {
             Text(
-                current?.label ?: "Sistem",
+                current?.label ?: "System",
                 Modifier
                     .fillMaxWidth()
                     .clip(rememberShape(16.dp))
@@ -654,7 +654,7 @@ private fun OutputDevicePicker() {
             )
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem(
-                    text = { Text("Sistem", color = p.fg, fontSize = 12.sp) },
+                    text = { Text("System", color = p.fg, fontSize = 12.sp) },
                     onClick = {
                         UiSettings.outputDeviceId.value = 0
                         UiSettings.outputDeviceType.value = 0
@@ -716,7 +716,7 @@ private fun MusicRootRow() {
         Modifier.fillMaxWidth().padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Müzik klasörü", Modifier.width(112.dp), color = p.fg2, fontSize = 12.sp)
+        Text("Music folder", Modifier.width(112.dp), color = p.fg2, fontSize = 12.sp)
         Text(
             root.ifBlank { "—" },
             Modifier.weight(1f),
@@ -732,7 +732,7 @@ private fun MusicRootRow() {
                 .clickable { picker.launch(null) }
                 .padding(horizontal = 10.dp, vertical = 8.dp),
         ) {
-            Text("Değiştir", color = p.fg, fontSize = 11.sp)
+            Text("Change", color = p.fg, fontSize = 11.sp)
         }
     }
 }
@@ -792,12 +792,12 @@ private fun LastFmKeyRow() {
                     }
                     .padding(horizontal = 10.dp, vertical = 8.dp),
             ) {
-                Text(if (testing) "…" else "Dene", color = p.fg, fontSize = 11.sp)
+                Text(if (testing) "…" else "Test", color = p.fg, fontSize = 11.sp)
             }
         }
         if (valid == false) {
             Text(
-                "Anahtar kabul edilmedi",
+                "Key not accepted",
                 color = p.accent, fontSize = 11.sp,
                 modifier = Modifier.padding(start = 112.dp),
             )

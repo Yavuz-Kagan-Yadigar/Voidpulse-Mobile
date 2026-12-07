@@ -99,7 +99,7 @@ fun FetchProgressBar(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        job?.let(MetadataFetchWorker::label) ?: "Çekiliyor",
+                        job?.let(MetadataFetchWorker::label) ?: "Fetching",
                         Modifier.weight(1f),
                         color = p.fg, fontSize = 12.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -112,7 +112,7 @@ fun FetchProgressBar(
                     // sources so it stops promptly rather than at the end.
                     Icon(
                         Icons.Default.Close,
-                        "İptal",
+                        "Cancel",
                         tint = p.fg2,
                         modifier = Modifier
                             .size(16.dp)
@@ -143,7 +143,7 @@ fun FetchProgressBar(
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Icon(
-                        Icons.Default.Close, "Kapat",
+                        Icons.Default.Close, "Close",
                         tint = p.fg2,
                         modifier = Modifier
                             .size(16.dp)
@@ -159,8 +159,8 @@ fun FetchProgressBar(
  * Which job a [WorkInfo] belongs to.
  *
  * Matched on the tag the enqueue adds, not on the unique work name: that name
- * is not part of a WorkInfo, which is why this used to label every run "Etiket
- * aranıyor" regardless of what was running.
+ * is not part of a WorkInfo, which is why this used to label every run "Searching
+ * for tags" regardless of what was running.
  */
 private fun jobOf(info: WorkInfo): MetadataFetchWorker.Job? =
     MetadataFetchWorker.Job.entries.firstOrNull { job ->

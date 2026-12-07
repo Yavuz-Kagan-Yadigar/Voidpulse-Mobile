@@ -79,7 +79,7 @@ class FolderScanner(private val context: Context) {
     ): Result = withContext(Dispatchers.IO) {
         val docId = DocumentsContract.getTreeDocumentId(treeUri)
         val label = displayNameOf(treeUri, docId) ?: treeUri.lastPathSegment
-            ?.substringAfterLast('/')?.substringAfterLast(':') ?: "Klasör"
+            ?.substringAfterLast('/')?.substringAfterLast(':') ?: "Folder"
 
         val started = android.os.SystemClock.elapsedRealtime()
         val entries = ArrayList<Entry>()

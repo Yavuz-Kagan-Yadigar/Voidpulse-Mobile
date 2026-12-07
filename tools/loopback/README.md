@@ -220,7 +220,7 @@ Two things had to change for that table to be true:
 
 It can, and on this device that buys nothing but a wrong number on a screen.
 
-Forced to 96 kHz (`Çıkış hızı` → 96.0, or `--ei force_rate 96000`) with a
+Forced to 96 kHz (`Output rate` → 96.0, or `--ei force_rate 96000`) with a
 24-bit/96 kHz FLAC, the stream really does open there:
 
 ```
@@ -250,7 +250,7 @@ for — a USB DAC, typically. This tablet offers none, and over A2DP the link
 itself is at 44.1 kHz (aptX carries 44.1/48 and nothing above), so 96 kHz
 cannot cross it at any setting.
 
-The `Çıkış hızı` control therefore exists as an override, not as a hi-res
+The `Output rate` control therefore exists as an override, not as a hi-res
 switch, and both the log and the settings sheet name what is actually
 happening:
 

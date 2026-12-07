@@ -28,7 +28,7 @@ sealed interface LyricsState {
     data object Loading : LyricsState
     data class Synced(val lines: List<LrcLine>, val source: String = "") : LyricsState
     data class Plain(val text: String, val source: String = "") : LyricsState
-    data class Empty(val reason: String = "Şarkı sözü bulunamadı") : LyricsState
+    data class Empty(val reason: String = "Lyrics not found") : LyricsState
 }
 
 /**
@@ -56,7 +56,7 @@ fun LyricsPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                title.ifBlank { "Şarkı sözü" },
+                title.ifBlank { "Lyrics" },
                 Modifier.weight(1f),
                 color = p.fg2, fontSize = 11.sp, maxLines = 1,
             )

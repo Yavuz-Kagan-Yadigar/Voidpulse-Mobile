@@ -175,17 +175,17 @@ fun ControlBar(
 
                 // ── transport ────────────────────────────────────────────────
                 BarIcon(
-                    Icons.Default.Shuffle, "Karıştır", btn, glyph,
+                    Icons.Default.Shuffle, "Shuffle", btn, glyph,
                     tint = if (state.shuffle) p.accent else p.fg2,
                     onClick = onToggleShuffle,
                 )
-                BarIcon(Icons.Default.SkipPrevious, "Önceki", btn, glyph, p.fg, onPrevious)
+                BarIcon(Icons.Default.SkipPrevious, "Previous", btn, glyph, p.fg, onPrevious)
                 PlayButton(state.isPlaying, playSize, onPlayPause)
-                BarIcon(Icons.Default.SkipNext, "Sonraki", btn, glyph, p.fg, onNext)
+                BarIcon(Icons.Default.SkipNext, "Next", btn, glyph, p.fg, onNext)
                 BarIcon(
                     if (state.repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne
                     else Icons.Default.Repeat,
-                    "Tekrar", btn, glyph,
+                    "Repeat", btn, glyph,
                     tint = if (state.repeatMode == Player.REPEAT_MODE_OFF) p.fg2 else p.accent,
                     onClick = onCycleRepeat,
                 )
@@ -197,12 +197,12 @@ fun ControlBar(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BarIcon(Icons.Default.Equalizer, "DSP", btn, glyph, p.fg2, onOpenEq)
-                    BarIcon(Icons.Default.Lyrics, "Sözler", btn, glyph, p.fg2, onOpenLyrics)
-                    BarIcon(Icons.AutoMirrored.Filled.QueueMusic, "Kuyruk", btn, glyph, p.fg2, onOpenQueue)
-                    BarIcon(Icons.Default.DarkMode, "Karart", btn, glyph, p.fg2, onBlackout)
-                    BarIcon(Icons.Default.Settings, "Ayarlar", btn, glyph, p.fg2, onOpenSettings)
+                    BarIcon(Icons.Default.Lyrics, "Lyrics", btn, glyph, p.fg2, onOpenLyrics)
+                    BarIcon(Icons.AutoMirrored.Filled.QueueMusic, "Queue", btn, glyph, p.fg2, onOpenQueue)
+                    BarIcon(Icons.Default.DarkMode, "Blackout", btn, glyph, p.fg2, onBlackout)
+                    BarIcon(Icons.Default.Settings, "Settings", btn, glyph, p.fg2, onOpenSettings)
                     BarIcon(
-                        Icons.Default.Fullscreen, "Tam ekran", btn, glyph, p.fg2,
+                        Icons.Default.Fullscreen, "Full screen", btn, glyph, p.fg2,
                         onOpenNowPlaying,
                     )
                 }
@@ -351,7 +351,7 @@ internal fun PlayButton(isPlaying: Boolean, size: Dp, onClick: () -> Unit) {
     ) {
         Icon(
             if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-            if (isPlaying) "Duraklat" else "Çal",
+            if (isPlaying) "Pause" else "Play",
             tint = p.accent,
             modifier = Modifier.size(size * 0.5f),
         )
@@ -360,7 +360,7 @@ internal fun PlayButton(isPlaying: Boolean, size: Dp, onClick: () -> Unit) {
 
 @Composable
 private fun ControlCover(track: Track?, coverMode: UiSettings.CoverMode, size: Dp) {
-    // "Kapalı" removes the artwork, it does not replace it with a placeholder;
+    // "Off" removes the artwork, it does not replace it with a placeholder;
     // the transport simply starts where the cover would have been.
     if (coverMode == UiSettings.CoverMode.OFF) return
     val p = VoidTheme.palette

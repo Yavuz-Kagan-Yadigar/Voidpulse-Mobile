@@ -288,7 +288,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
             val name = currentTrack.value?.title.orEmpty()
             _status.value = buildString {
-                append("Çalınamadı")
+                append("Could not play")
                 if (name.isNotBlank()) append(": ").append(name)
                 append(" (").append(error.errorCodeName).append(")")
             }
@@ -307,14 +307,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val item = c.currentMediaItemIndex
             if (item != lastFailedItem) {
                 lastFailedItem = item
-                _status.value += " — yeniden deneniyor"
+                _status.value += " — retrying"
                 c.prepare()
                 c.play()
                 return
             }
 
             if (errorRun > MAX_CONSECUTIVE_ERRORS || !c.hasNextMediaItem()) {
-                _status.value += " — durduruldu"
+                _status.value += " — stopped"
                 return
             }
             lastFailedItem = -1
@@ -710,7 +710,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val result = org.voidpulse.library.FolderScanner(getApplication())
                 .scan(treeUri, known)
             if (result.tracks.isEmpty()) {
-                _status.value = "Desteklenen ses dosyası bulunamadı"
+                _status.value = "No supported audio files found"
                 return@launch
             }
             // New files first, so the playlist's ids all resolve against the
@@ -752,7 +752,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
             SettingsStore.setPlaylists(getApplication(), updated)
             _selectedPlaylist.value = targetId
-            _status.value = "\"${result.label}\" — ${result.tracks.size} parça yüklendi"
+            _status.value = "\"${result.label}\" — ${result.tracks.size} tracks loaded"
         } finally {
             _scanning.value = false
         }
@@ -794,7 +794,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (updated == _playlists.value) return
         SettingsStore.setPlaylists(getApplication(), updated)
-        if (added > 0) _status.value = "$added yeni parça klasör listelerine eklendi"
+        if (added > 0) _status.value = "$added new tracks added to folder playlists"
     }
 
     fun setQuery(q: String) { _query.value = q }
@@ -942,10 +942,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     ?.bufferedReader()?.readText()
             }.getOrNull()
         }
-        if (text.isNullOrBlank()) { _status.value = "Dosya okunamadı"; return@launch }
+        if (text.isNullOrBlank()) { _status.value = "Could not read file"; return@launch }
         val presets = org.voidpulse.dsp.EqPresetCodec.parse(text)
         val first = presets.firstOrNull()
-        if (first == null) { _status.value = "Geçerli EQ profili bulunamadı"; return@launch }
+        if (first == null) { _status.value = "No valid EQ profile found"; return@launch }
 
         DspSettings.bands.value = first.preset.bands
         if (first.preset.preampDb != 0.0) DspSettings.preampDb.value = first.preset.preampDb
@@ -953,9 +953,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             org.voidpulse.audio.EqProfiles.current.value = first.preset.name
         }
         _status.value = buildString {
-            append("${first.preset.bands.size} bant içe aktarıldı")
-            if (first.skipped > 0) append(" · ${first.skipped} geçersiz")
-            if (first.truncated > 0) append(" · ${first.truncated} kırpıldı")
+            append("${first.preset.bands.size} bands imported")
+            if (first.skipped > 0) append(" · ${first.skipped} invalid")
+            if (first.truncated > 0) append(" · ${first.truncated} truncated")
         }
     }
 
@@ -972,7 +972,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 true
             }.getOrDefault(false)
         }
-        _status.value = if (ok) "EQ profili dışa aktarıldı" else "Dışa aktarma başarısız"
+        _status.value = if (ok) "EQ profile exported" else "Export failed"
     }
 
     fun createPlaylist(label: String) {
@@ -1070,10 +1070,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         when (val r = resolved) {
             is org.voidpulse.library.OpenWith.Result.Unsupported ->
                 _status.value =
-                    if (r.ext.isEmpty()) "Desteklenmeyen dosya: ${r.name}"
-                    else "Desteklenmeyen biçim \"${r.ext}\" — ${r.name}"
+                    if (r.ext.isEmpty()) "Unsupported file: ${r.name}"
+                    else "Unsupported format \"${r.ext}\" — ${r.name}"
             is org.voidpulse.library.OpenWith.Result.Failed ->
-                _status.value = "Dosya okunamadı: ${r.name}"
+                _status.value = "Could not read file: ${r.name}"
             is org.voidpulse.library.OpenWith.Result.Ok -> {
                 // Merge rather than replace: the library keeps whatever the
                 // scan found, and re-opening the same file does not duplicate
@@ -1115,7 +1115,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     private fun standDownRepeatOne() {
         if (PlaybackModes.yieldToQueue()) {
-            _status.value = "Kuyruk için tek parça tekrarı kapatıldı"
+            _status.value = "Repeat one turned off for the queue"
         }
     }
 
@@ -1165,8 +1165,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (ok) renamed++ else skipped++
             }
         }
-        _status.value = "$renamed yeniden adlandırıldı" +
-            if (skipped > 0) ", $skipped atlandı (izin yok)" else ""
+        _status.value = "$renamed renamed" +
+            if (skipped > 0) ", $skipped skipped (no permission)" else ""
         scanLibrary()
     }
 
@@ -1201,7 +1201,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             org.voidpulse.library.M3u.import(getApplication(), uri, _tracks.value)
         }
         if (matched.isEmpty()) {
-            _status.value = "M3U'da eşleşen parça bulunamadı"
+            _status.value = "No matching tracks found in M3U"
             return@launch
         }
         val id = (_playlists.value.maxOfOrNull { it.id } ?: 0L) + 1
@@ -1209,7 +1209,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             getApplication(),
             _playlists.value + Playlist(id, label, matched.map { it.id }),
         )
-        _status.value = "${matched.size} parça içe aktarıldı"
+        _status.value = "${matched.size} tracks imported"
     }
 
     /** Export whatever is currently visible. */
@@ -1218,7 +1218,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val ok = withContext(kotlinx.coroutines.Dispatchers.IO) {
             org.voidpulse.library.M3u.export(getApplication(), uri, list)
         }
-        _status.value = if (ok) "${list.size} parça dışa aktarıldı" else "Dışa aktarma başarısız"
+        _status.value = if (ok) "${list.size} tracks exported" else "Export failed"
     }
 
     /**
@@ -1284,15 +1284,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (!embedded.isNullOrBlank()) {
                 val synced = org.voidpulse.lyrics.Lrc.parse(embedded)
                 _lyrics.value =
-                    if (synced != null) LyricsState.Synced(synced, "gömülü")
-                    else LyricsState.Plain(embedded, "gömülü")
+                    if (synced != null) LyricsState.Synced(synced, "embedded")
+                    else LyricsState.Plain(embedded, "embedded")
                 return@launch
             }
 
             // Nothing in the file: only now is the network worth asking, and
             // only if the user has left auto-fetch on.
             if (!UiSettings.autoLyrics.value) {
-                _lyrics.value = LyricsState.Empty("Gömülü şarkı sözü yok")
+                _lyrics.value = LyricsState.Empty("No embedded lyrics")
                 return@launch
             }
             val online = runCatching {

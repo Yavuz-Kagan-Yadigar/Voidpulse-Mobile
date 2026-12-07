@@ -29,7 +29,7 @@ import org.voidpulse.ui.theme.rememberShape
  * The app's slider and switch, shaped by the corner-radius slider.
  *
  * Material's own draw both with fixed shapes -- a pill track, a circular thumb,
- * a stadium switch -- so "Köşeler" reshaped every card, cover and button in the
+ * a stadium switch -- so "Corners" reshaped every card, cover and button in the
  * app and left the controls in the settings panel alone, which is exactly where
  * the slider itself lives. These take their corners from
  * [org.voidpulse.ui.theme.LocalVoidRadiusPercent] like everything else: at 0

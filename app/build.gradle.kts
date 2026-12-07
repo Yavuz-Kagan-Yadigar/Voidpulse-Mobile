@@ -1,7 +1,22 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+// Release signing comes from the environment (CI) or from keystore.properties
+// at the project root (local builds). Without either the release build stays
+// unsigned, which is what a plain `assembleRelease` used to produce.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+fun signingValue(env: String, key: String): String? =
+    System.getenv(env) ?: keystoreProperties.getProperty(key)
+val releaseStoreFile = signingValue("VOIDPULSE_KEYSTORE", "storeFile")
 
 android {
     namespace = "org.voidpulse"
@@ -13,8 +28,9 @@ android {
         applicationId = "org.voidpulse"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // CI passes these from the release tag; local builds keep the defaults.
+        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
+        versionName = (findProperty("versionName") as String?) ?: "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         externalNativeBuild {
@@ -39,9 +55,23 @@ android {
         }
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = signingValue("VOIDPULSE_KEYSTORE_PASSWORD", "storePassword")
+                keyAlias = signingValue("VOIDPULSE_KEY_ALIAS", "keyAlias")
+                keyPassword = signingValue("VOIDPULSE_KEY_PASSWORD", "keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (releaseStoreFile != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

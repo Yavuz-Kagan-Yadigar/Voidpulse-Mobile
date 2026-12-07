@@ -127,7 +127,7 @@ private fun WidgetSettingsScreen(onDone: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Text(
-            "Ana ekran widget'ı",
+            "Home screen widget",
             Modifier.fillMaxWidth().padding(bottom = 12.dp),
             color = p.fg2,
             fontSize = 11.sp,
@@ -138,81 +138,81 @@ private fun WidgetSettingsScreen(onDone: () -> Unit) {
             WidgetPreview(tick)
         }
 
-        Section("GÖRÜNÜM")
-        IntSlider("Arka plan", WidgetSettings.bgOpacity, 0..100) {
+        Section("APPEARANCE")
+        IntSlider("Background", WidgetSettings.bgOpacity, 0..100) {
             // Stated as transparency, which is how the setting is thought
             // about, while what is stored is the alpha that gets applied.
-            if (it >= 100) "opak" else "%${100 - it} şeffaf"
+            if (it >= 100) "opaque" else "%${100 - it} transparent"
         }
-        Choice("Kapak", WidgetSettings.coverMode, UiSettings.CoverMode.entries) {
+        Choice("Cover", WidgetSettings.coverMode, UiSettings.CoverMode.entries) {
             when (it) {
-                UiSettings.CoverMode.OFF -> "Kapalı"
-                UiSettings.CoverMode.COVER -> "Kapak"
+                UiSettings.CoverMode.OFF -> "Off"
+                UiSettings.CoverMode.COVER -> "Cover"
                 UiSettings.CoverMode.ACCENT -> "Accent"
             }
         }
-        SwitchRow("Kapak arka plan olsun", WidgetSettings.coverAsBackground)
-        IntSlider("Kapak perdesi", WidgetSettings.coverDim, 0..100) { "$it%" }
+        SwitchRow("Cover as background", WidgetSettings.coverAsBackground)
+        IntSlider("Cover dim", WidgetSettings.coverDim, 0..100) { "$it%" }
         // The widget's own, not the app's: a home screen rounds its cells
         // however the launcher likes, and the shape that suits it is rarely
         // the one that suits a list row.
-        IntSlider("Köşeler", WidgetSettings.cornerPercent, 0..100) { "$it%" }
+        IntSlider("Corners", WidgetSettings.cornerPercent, 0..100) { "$it%" }
         // The flat part of the inset only: a rounded card adds its own corner
         // allowance on top, which is why the content of a pill-shaped widget
         // sits further in than this number alone would suggest.
-        IntSlider("Dış boşluk", WidgetSettings.outerPadding, -16..32) { "${it}dp" }
+        IntSlider("Outer padding", WidgetSettings.outerPadding, -16..32) { "${it}dp" }
         Text(
-            "Sıfırda bile kalan boşluğun bir kısmı köşe payı, kalanı da " +
-                "başlatıcının widget'lara kendiliğinden verdiği kenar boşluğu " +
-                "-- eksi değerler ikisini de geri alır.",
+            "Even at zero, part of the remaining spacing is the corner allowance, " +
+                "and the rest is the margin the launcher gives widgets on its own " +
+                "-- negative values take back both.",
             Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 4.dp),
             color = p.fg2,
             fontSize = 10.sp,
         )
 
-        Section("METİN")
+        Section("TEXT")
         Choice(
-            "Hizalama",
+            "Alignment",
             WidgetSettings.textAlign,
             WidgetSettings.TextAlign.entries,
         ) {
             when (it) {
-                WidgetSettings.TextAlign.START -> "Sol"
-                WidgetSettings.TextAlign.CENTER -> "Orta"
-                WidgetSettings.TextAlign.END -> "Sağ"
+                WidgetSettings.TextAlign.START -> "Left"
+                WidgetSettings.TextAlign.CENTER -> "Center"
+                WidgetSettings.TextAlign.END -> "Right"
             }
         }
-        IntSlider("Başlık boyutu", WidgetSettings.titleSize, 10..26) { "${it}sp" }
-        IntSlider("Alt satırlar", WidgetSettings.bodySize, 8..20) { "${it}sp" }
-        IntSlider("Düğme boyutu", WidgetSettings.buttonSize, 14..48) { "${it}dp" }
+        IntSlider("Title size", WidgetSettings.titleSize, 10..26) { "${it}sp" }
+        IntSlider("Body lines", WidgetSettings.bodySize, 8..20) { "${it}sp" }
+        IntSlider("Button size", WidgetSettings.buttonSize, 14..48) { "${it}dp" }
 
-        Section("GÖSTER")
-        SwitchRow("Şarkı adı", WidgetSettings.showTitle)
-        SwitchRow("Sanatçı", WidgetSettings.showArtist)
-        SwitchRow("Albüm", WidgetSettings.showAlbum)
-        SwitchRow("Dosya bilgisi", WidgetSettings.showFileInfo)
-        SwitchRow("Karıştır düğmesi", WidgetSettings.showShuffle)
-        SwitchRow("Tekrar düğmesi", WidgetSettings.showRepeat)
-        SwitchRow("İlerleme çubuğu", WidgetSettings.showProgress)
-        SwitchRow("Şarkı sözü (tek satır)", WidgetSettings.showLyric)
-        SwitchRow("Görselleştirme", WidgetSettings.showViz)
+        Section("SHOW")
+        SwitchRow("Track name", WidgetSettings.showTitle)
+        SwitchRow("Artist", WidgetSettings.showArtist)
+        SwitchRow("Album", WidgetSettings.showAlbum)
+        SwitchRow("File info", WidgetSettings.showFileInfo)
+        SwitchRow("Shuffle button", WidgetSettings.showShuffle)
+        SwitchRow("Repeat button", WidgetSettings.showRepeat)
+        SwitchRow("Progress bar", WidgetSettings.showProgress)
+        SwitchRow("Lyrics (single line)", WidgetSettings.showLyric)
+        SwitchRow("Visualization", WidgetSettings.showViz)
         Text(
-            "Çalarken arka planda %25 opaklıkla çizilir; tür, atalet ve " +
-                "parlaklık uygulamanın görselleştirme ayarlarından gelir.",
+            "Drawn in the background at 25% opacity while playing; the type, " +
+                "inertia and brightness come from the app's visualization settings.",
             Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 4.dp),
             color = p.fg2,
             fontSize = 10.sp,
         )
         Text(
-            "Çubuğa dokunarak sarabilirsiniz. Açıkken çalarken saniyede bir " +
-                "yenilenir.",
+            "Tap the bar to seek. While enabled it refreshes once a second " +
+                "during playback.",
             Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 4.dp),
             color = p.fg2,
             fontSize = 10.sp,
         )
 
         Text(
-            "Tema ve accent rengi uygulamanın ayarlarından gelir.",
+            "The theme and accent colour come from the app's settings.",
             Modifier.fillMaxWidth().padding(top = 12.dp),
             color = p.fg2,
             fontSize = 11.sp,
@@ -220,7 +220,7 @@ private fun WidgetSettingsScreen(onDone: () -> Unit) {
 
         val shape = rememberShape(18.dp)
         Text(
-            "Bitti",
+            "Done",
             Modifier
                 .fillMaxWidth()
                 .padding(top = 16.dp)

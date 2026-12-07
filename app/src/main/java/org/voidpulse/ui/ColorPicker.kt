@@ -53,7 +53,7 @@ fun AccentColorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Accent rengi") },
+        title = { Text("Accent color") },
         text = {
             Column {
                 // Saturation across, value down -- the standard field.
@@ -119,9 +119,9 @@ fun AccentColorDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Tamam") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
         dismissButton = {
-            TextButton(onClick = { onPick(initial); onDismiss() }) { Text("Geri al") }
+            TextButton(onClick = { onPick(initial); onDismiss() }) { Text("Revert") }
         },
     )
 }

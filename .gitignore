@@ -5,3 +5,6 @@ local.properties
 .idea/
 .kotlin/
 .cxx/
+keystore.properties
+*.jks
+*.keystore

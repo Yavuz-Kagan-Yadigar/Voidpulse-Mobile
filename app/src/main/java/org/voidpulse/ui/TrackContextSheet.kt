@@ -75,7 +75,7 @@ fun TrackContextSheet(
             if (playlistPicker) {
                 if (playlists.isEmpty()) {
                     Row(Modifier.fillMaxWidth().padding(20.dp)) {
-                        Text("Henüz çalma listesi yok", color = p.fg2, fontSize = 13.sp)
+                        Text("No playlists yet", color = p.fg2, fontSize = 13.sp)
                     }
                 } else {
                     playlists.forEach { pl ->
@@ -85,31 +85,31 @@ fun TrackContextSheet(
                     }
                 }
             } else {
-                ActionItem(Icons.Default.PlayArrow, "Çal") {
+                ActionItem(Icons.Default.PlayArrow, "Play") {
                     onAction(TrackAction.Play); onDismiss()
                 }
-                ActionItem(Icons.AutoMirrored.Filled.QueueMusic, "Sıradaki olarak çal") {
+                ActionItem(Icons.AutoMirrored.Filled.QueueMusic, "Play next") {
                     onAction(TrackAction.PlayNext); onDismiss()
                 }
-                ActionItem(Icons.Default.Add, "Kuyruğa ekle") {
+                ActionItem(Icons.Default.Add, "Add to queue") {
                     onAction(TrackAction.AddToQueue); onDismiss()
                 }
-                ActionItem(Icons.AutoMirrored.Filled.PlaylistAdd, "Çalma listesine ekle") {
+                ActionItem(Icons.AutoMirrored.Filled.PlaylistAdd, "Add to playlist") {
                     playlistPicker = true
                 }
                 if (currentPlaylistId != null) {
-                    ActionItem(Icons.AutoMirrored.Filled.PlaylistAdd, "Bu listeden çıkar") {
+                    ActionItem(Icons.AutoMirrored.Filled.PlaylistAdd, "Remove from this playlist") {
                         onAction(TrackAction.RemoveFromPlaylist(currentPlaylistId)); onDismiss()
                     }
                 }
                 HorizontalDivider(color = p.border)
-                ActionItem(Icons.Default.Edit, "Etiketleri düzenle") {
+                ActionItem(Icons.Default.Edit, "Edit tags") {
                     onAction(TrackAction.EditTags); onDismiss()
                 }
-                ActionItem(Icons.Default.Lyrics, "Şarkı sözünü düzenle") {
+                ActionItem(Icons.Default.Lyrics, "Edit lyrics") {
                     onAction(TrackAction.EditLyrics); onDismiss()
                 }
-                ActionItem(Icons.Default.DriveFileRenameOutline, "Yeniden adlandır") {
+                ActionItem(Icons.Default.DriveFileRenameOutline, "Rename") {
                     onAction(TrackAction.Rename); onDismiss()
                 }
             }
