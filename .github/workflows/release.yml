@@ -18,11 +18,15 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          # SHA-256 repositories cannot be fetched by a bare object id, which
-          # is what checkout does by default on a tag push. Fetch the ref.
-          ref: ${{ github.ref }}
+      # actions/checkout initialises a SHA-1 repository and then cannot fetch
+      # from this SHA-256 remote ("mismatched algorithms"). A plain clone lets
+      # git negotiate the object format with the server.
+      - name: Checkout
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
 
       - uses: actions/setup-java@v4
         with:
